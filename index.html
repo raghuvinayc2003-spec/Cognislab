@@ -1,0 +1,2753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CognisLab — Human IQ, Mind &amp; Behavioral Assessment</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .fade-in { animation: fadeIn 0.28s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .option-btn {
+      transition: all 0.16s ease;
+    }
+    .option-btn:hover:not(:disabled) {
+      border-color: #4f46e5;
+      background-color: #eef2ff;
+    }
+    .option-btn.selected {
+      border-color: #4338ca;
+      background-color: #eef2ff;
+      box-shadow: 0 0 0 2.5px rgba(79, 70, 229, 0.22);
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff; }
+      .print-break { page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Top Navigation (Clean single-line on mobile & desktop) -->
+  <header class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-30 no-print">
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-600 to-blue-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+          <i data-lucide="brain-circuit" class="w-4 h-4"></i>
+        </div>
+        <span class="font-extrabold text-slate-900 tracking-tight text-sm sm:text-base whitespace-nowrap">CognisLab</span>
+        <span class="hidden md:inline text-xs text-slate-500 font-medium">Human IQ &amp; Mind Behavior</span>
+      </div>
+
+      <nav class="flex items-center gap-1 sm:gap-1.5 shrink-0" aria-label="Main navigation">
+        <button id="nav-setup" type="button" class="nav-tab px-2 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-colors bg-indigo-50 text-indigo-700 whitespace-nowrap">
+          Test
+        </button>
+        <button id="nav-methodology" type="button" class="nav-tab px-2 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-colors text-slate-600 hover:bg-slate-100 whitespace-nowrap">
+          Guide
+        </button>
+        <button id="nav-report" type="button" class="nav-tab px-2 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-colors text-slate-600 hover:bg-slate-100 hidden whitespace-nowrap">
+          Report
+        </button>
+        <button id="btn-open-research" type="button" title="Researcher Admin Panel (PIN protected)" class="px-2 py-1.5 rounded-lg text-xs font-semibold transition-colors text-slate-500 hover:bg-slate-100 hover:text-slate-900 flex items-center gap-1 whitespace-nowrap">
+          <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Research</span>
+        </button>
+        <button id="btn-open-share" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-colors bg-indigo-600 hover:bg-indigo-700 text-white flex items-center gap-1 whitespace-nowrap">
+          <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+          <span>Share</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-sm px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 max-w-sm no-print">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+    <span id="toast-msg">Done</span>
+  </div>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== VIEW 1: PROFILE & SETUP ==================== -->
+    <section id="view-setup" class="fade-in space-y-6">
+      <div class="bg-gradient-to-br from-indigo-950 via-blue-950 to-slate-900 text-white rounded-2xl p-6 sm:p-8 shadow-md">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div class="space-y-3 max-w-2xl">
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-200 text-xs font-semibold">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              30-Question Human IQ (Up to 150) &amp; Mind Profile
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-black tracking-tight leading-tight">
+              Understand How Your Mind Thinks, Feels &amp; Grows
+            </h1>
+            <p class="text-slate-200 text-sm sm:text-base leading-relaxed">
+              Every human mind has its own strengths and growth areas. Take 30 carefully tiered questions (24 core + 6 high-ceiling mastery puzzles measuring up to 150 IQ)—with no visible ticking clock and no ego rankings—and receive a personal, illustrated PDF report showing your IQ level, natural strengths, and practical ways to grow.
+            </p>
+          </div>
+          <div class="flex flex-col gap-2.5 shrink-0">
+            <button id="btn-sample-report" type="button" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-white text-sm font-semibold transition-colors flex items-center justify-center gap-2">
+              <i data-lucide="file-bar-chart-2" class="w-4 h-4"></i>
+              Preview Sample Report
+            </button>
+            <button id="btn-open-method" type="button" class="px-4 py-2 rounded-xl text-blue-200 hover:text-white text-xs font-semibold transition-colors flex items-center justify-center gap-1.5">
+              <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+              How Scoring Works
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Profile Calibration Form -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">Tell Us a Little About You</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Used to calibrate your personal pace fairly for your age and life stage.</p>
+          </div>
+          <span class="text-xs font-bold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full self-start sm:self-auto">
+            Complete 30-Question Assessment (Up to 150 IQ)
+          </span>
+        </div>
+
+        <form id="profile-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+          <div>
+            <label for="input-name" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Your Name</label>
+            <input id="input-name" type="text" required placeholder="e.g., Aarav or Maya" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" />
+          </div>
+
+          <div>
+            <label for="input-age" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Age (Years)</label>
+            <input id="input-age" type="number" min="8" max="95" value="26" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" />
+          </div>
+
+          <div>
+            <label for="input-country" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Country</label>
+            <select id="input-country" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"></select>
+          </div>
+
+          <div>
+            <label for="input-gender" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Gender</label>
+            <select id="input-gender" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+              <option value="Female">Female</option>
+              <option value="Male">Male</option>
+              <option value="Non-binary">Non-binary</option>
+              <option value="Prefer not to say" selected>Prefer not to say</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="input-education" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Education Level</label>
+            <select id="input-education" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+              <option value="primary">Primary / Middle School</option>
+              <option value="highschool">High School / Secondary</option>
+              <option value="undergrad" selected>Undergraduate / Diploma</option>
+              <option value="postgrad">Postgraduate / Master's</option>
+              <option value="doctorate">Doctorate / Professional</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="input-development" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Life &amp; Development Stage</label>
+            <select id="input-development" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+              <option value="concrete">Early Learner (Ages 8–12)</option>
+              <option value="adolescent">Teen &amp; Abstract Growth (Ages 13–17)</option>
+              <option value="early_adult" selected>Early Adulthood (Ages 18–29)</option>
+              <option value="mid_adult">Mid-Adulthood (Ages 30–54)</option>
+              <option value="mature">Mature Wisdom (Ages 55+)</option>
+            </select>
+          </div>
+
+          <!-- Single Complete 24-Question Session Card -->
+          <div class="sm:col-span-2 lg:col-span-3">
+            <div class="border-2 border-indigo-200 bg-indigo-50/60 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-start gap-3">
+                <div class="w-9 h-9 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+                  <i data-lucide="layers" class="w-4 h-4"></i>
+                </div>
+                <div>
+                  <div class="font-extrabold text-sm text-slate-900">Complete 30-Question Assessment (Up to 150 IQ)</div>
+                  <div class="text-xs text-slate-600 mt-0.5">24 core questions across 8 dimensions + 6 high-ceiling mastery challenges &middot; ~8–11 minutes &middot; Calm pace with no visible timer.</div>
+                </div>
+              </div>
+              <button type="submit" class="px-7 py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white font-bold text-sm shadow-sm transition-all flex items-center justify-center gap-2 shrink-0">
+                Begin My Assessment
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- 8 Measured Dimensions Overview -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div class="bg-white rounded-xl border border-slate-200 p-4 flex items-start gap-3">
+          <div class="w-9 h-9 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0"><i data-lucide="git-branch" class="w-4 h-4"></i></div>
+          <div>
+            <h3 class="font-bold text-sm text-slate-900">Logical Reasoning</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Clear deduction and structured ordering.</p>
+          </div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 flex items-start gap-3">
+          <div class="w-9 h-9 rounded-lg bg-violet-50 text-violet-600 flex items-center justify-center shrink-0"><i data-lucide="shapes" class="w-4 h-4"></i></div>
+          <div>
+            <h3 class="font-bold text-sm text-slate-900">Pattern Recognition</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Visual shapes, symbols, and progressions.</p>
+          </div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 flex items-start gap-3">
+          <div class="w-9 h-9 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0"><i data-lucide="lightbulb" class="w-4 h-4"></i></div>
+          <div>
+            <h3 class="font-bold text-sm text-slate-900">True IQ &amp; Abstract</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Analogies, classification, and mental reflection.</p>
+          </div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 flex items-start gap-3">
+          <div class="w-9 h-9 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center shrink-0"><i data-lucide="database" class="w-4 h-4"></i></div>
+          <div>
+            <h3 class="font-bold text-sm text-slate-900">Working Memory</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Active recall of codes, grids, and details.</p>
+          </div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 flex items-start gap-3">
+          <div class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0"><i data-lucide="cpu" class="w-4 h-4"></i></div>
+          <div>
+            <h3 class="font-bold text-sm text-slate-900">Problem Solving</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Smart scheduling and practical diagnosis.</p>
+          </div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 flex items-start gap-3">
+          <div class="w-9 h-9 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0"><i data-lucide="eye" class="w-4 h-4"></i></div>
+          <div>
+            <h3 class="font-bold text-sm text-slate-900">Environmental Focus</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Situational cues, urgency, and orientation.</p>
+          </div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 flex items-start gap-3">
+          <div class="w-9 h-9 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center shrink-0"><i data-lucide="users" class="w-4 h-4"></i></div>
+          <div>
+            <h3 class="font-bold text-sm text-slate-900">Reading the Room</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Unspoken moods, body language, and group flow.</p>
+          </div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 flex items-start gap-3">
+          <div class="w-9 h-9 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center shrink-0"><i data-lucide="heart" class="w-4 h-4"></i></div>
+          <div>
+            <h3 class="font-bold text-sm text-slate-900">Mind &amp; Emotional Control</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Self-regulation, bias awareness, and calm maturity.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: ACTIVE ASSESSMENT (SILENT TIMING) ==================== -->
+    <section id="view-quiz" class="hidden fade-in space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <span id="q-domain-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700">Domain</span>
+            <span id="q-counter" class="text-sm font-bold text-slate-700 tabular-nums">Question 1 of 30</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="text-xs text-slate-400 hidden sm:inline">Go at your own calm pace</span>
+            <button id="btn-abort-quiz" type="button" class="text-xs text-slate-500 hover:text-rose-600 font-semibold px-2.5 py-1 rounded-lg hover:bg-rose-50 transition-colors">
+              Exit
+            </button>
+          </div>
+        </div>
+        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+          <div id="q-progress-bar" class="h-full bg-gradient-to-r from-indigo-600 to-blue-500 transition-all duration-300" style="width: 4%"></div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-8 shadow-sm space-y-6">
+        <div id="memory-stimulus-wrap" class="hidden space-y-4">
+          <div class="flex items-center justify-between bg-sky-50 border border-sky-200 rounded-xl px-4 py-2.5">
+            <div class="flex items-center gap-2 text-sky-900 text-xs sm:text-sm font-bold">
+              <i data-lucide="brain" class="w-4 h-4 text-sky-600"></i>
+              Take a calm look and remember this — it will hide in a moment
+            </div>
+            <span class="text-xs font-bold text-sky-700">Memory Check</span>
+          </div>
+          <div class="w-full h-1.5 bg-sky-100 rounded-full overflow-hidden">
+            <div id="memory-countdown-bar" class="h-full bg-sky-500 transition-all duration-100" style="width: 100%"></div>
+          </div>
+          <div id="memory-stimulus-content" class="p-5 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-center"></div>
+          <div class="flex justify-end">
+            <button id="btn-memory-ready" type="button" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-bold transition-colors">
+              I'm Ready — Show Question
+            </button>
+          </div>
+        </div>
+
+        <div id="question-body-wrap" class="space-y-5">
+          <div class="space-y-3">
+            <h2 id="q-prompt" class="text-lg sm:text-2xl font-extrabold text-slate-900 leading-snug"></h2>
+            <div id="q-visual" class="hidden p-4 bg-slate-50 border border-slate-200 rounded-xl overflow-x-auto"></div>
+          </div>
+
+          <div id="q-options" class="grid grid-cols-1 gap-3"></div>
+
+          <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <p class="text-xs text-slate-400">
+              Choose the answer that feels clearest to you and move on when ready.
+            </p>
+            <button id="btn-confirm-answer" type="button" disabled class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 text-white font-bold text-sm transition-colors flex items-center gap-2">
+              <span id="btn-confirm-label">Confirm &amp; Next</span>
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: INDIVIDUAL GROWTH-FOCUSED REPORT (NO EGO RANKINGS) ==================== -->
+    <section id="view-report" class="hidden fade-in space-y-6">
+      <!-- Save / PDF Banner -->
+      <div class="bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 rounded-2xl p-4 sm:p-5 space-y-3 no-print">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-start sm:items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+              <i data-lucide="file-down" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div class="font-extrabold text-emerald-950 text-sm sm:text-base">Your Illustrated PDF Report Is Ready</div>
+              <p class="text-xs text-emerald-800">Includes your IQ curve, level &amp; score, colorful side-by-side blueprint boxes, and personal ways to grow.</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2 shrink-0">
+            <button id="btn-download-pdf" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm flex items-center justify-center gap-1.5 transition-colors">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              Save / Download PDF
+            </button>
+            <button id="btn-share-pdf" type="button" class="px-4 py-2.5 rounded-xl bg-white border border-emerald-300 hover:bg-emerald-100 text-emerald-900 text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-colors">
+              <i data-lucide="share-2" class="w-4 h-4"></i>
+              Phone Share / Save
+            </button>
+          </div>
+        </div>
+        <div id="pdf-fallback-bar" class="hidden pt-2 border-t border-emerald-200/80 flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-900">
+          <span>If your phone blocks direct downloads here, tap <strong>Open PDF</strong> or use <strong>Print View → Save as PDF</strong>.</span>
+          <a id="pdf-direct-link" href="#report-top" target="_blank" rel="noopener" class="font-bold underline text-emerald-800 hover:text-emerald-950">Open PDF in New Tab</a>
+        </div>
+      </div>
+
+      <!-- Report Action Bar -->
+      <div id="report-top" class="flex flex-wrap items-center justify-between gap-3 no-print">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="report-badge-mode" class="text-xs font-bold px-3 py-1 rounded-full bg-indigo-100 text-indigo-700">Personal Mind Report</span>
+          <span id="report-participant-meta" class="text-xs sm:text-sm font-medium text-slate-600"></span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-copy-report" type="button" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-colors">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            Copy Full Report
+          </button>
+          <button id="btn-print-report" type="button" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-colors">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+            Print View
+          </button>
+          <button id="btn-retake" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-colors">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            New Assessment
+          </button>
+        </div>
+      </div>
+
+      <!-- BELL CURVE & 3 INDIVIDUAL GROWTH CARDS (Zero Ego / Zero Percentile!) -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-6 print-break">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Your Personal Mind Profile</span>
+            <h2 class="text-xl sm:text-2xl font-black text-slate-900">Your IQ Level &amp; Cognitive Curve</h2>
+          </div>
+          <span id="rep-iq-category" class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-extrabold bg-blue-50 text-blue-700 border border-blue-200">--</span>
+        </div>
+
+        <!-- Bell Curve Canvas -->
+        <div class="relative h-64 sm:h-72">
+          <canvas id="chart-bell"></canvas>
+        </div>
+        <div class="text-xs text-slate-400 font-medium -mt-3">Visual IQ Reference Curve (Scale 70–150, Baseline = 100 — designed for personal self-understanding, never comparison)</div>
+
+        <!-- 3 Side-by-Side Individual Growth Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="rounded-2xl bg-indigo-50/70 border border-indigo-200 p-5 space-y-1.5">
+            <div class="text-sm font-bold text-indigo-900">Your IQ Level</div>
+            <div id="rep-iq-level-card" class="text-2xl sm:text-3xl font-black text-indigo-700 leading-tight">--</div>
+            <p id="rep-level-desc" class="text-xs sm:text-sm text-slate-600 leading-relaxed"></p>
+          </div>
+          <div class="rounded-2xl bg-blue-50 border-2 border-blue-200 p-5 space-y-1.5">
+            <div class="text-sm font-bold text-blue-950">Your IQ Score</div>
+            <div id="rep-iq-score" class="text-4xl font-black text-blue-700 tabular-nums">--</div>
+            <p id="rep-iq-band" class="text-xs sm:text-sm text-blue-900/80 leading-relaxed"></p>
+          </div>
+          <div class="rounded-2xl bg-emerald-50/70 border border-emerald-200 p-5 space-y-1.5">
+            <div class="text-sm font-bold text-emerald-900">Best Area to Grow</div>
+            <div id="rep-growth-focus" class="text-xl sm:text-2xl font-black text-emerald-700 leading-tight">--</div>
+            <p id="rep-growth-desc" class="text-xs sm:text-sm text-slate-600 leading-relaxed"></p>
+          </div>
+        </div>
+
+        <!-- "What does this mean for you?" Warm Human Explanation -->
+        <div class="rounded-2xl bg-gradient-to-r from-indigo-50 via-blue-50/70 to-slate-50 border border-indigo-100 p-5 space-y-2">
+          <h3 class="text-base font-extrabold text-slate-900">What does your IQ level mean for you?</h3>
+          <p id="rep-what-it-means" class="text-sm sm:text-base text-slate-700 leading-relaxed"></p>
+        </div>
+
+        <!-- Compact Speed & Accuracy Strip -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+          <div class="rounded-xl bg-emerald-50/70 border border-emerald-200 p-3.5">
+            <div class="text-[11px] font-bold uppercase text-emerald-700">Accuracy</div>
+            <div id="rep-accuracy" class="text-2xl font-black text-emerald-900 tabular-nums mt-0.5">--%</div>
+            <div id="rep-correct-ratio" class="text-xs text-emerald-800/80">-- / -- right</div>
+          </div>
+          <div class="rounded-xl bg-sky-50/70 border border-sky-200 p-3.5">
+            <div class="text-[11px] font-bold uppercase text-sky-700">Avg Pace</div>
+            <div id="rep-avg-time" class="text-2xl font-black text-sky-900 tabular-nums mt-0.5">--s</div>
+            <div id="rep-efficiency-idx" class="text-xs text-sky-800/80">flow --%</div>
+          </div>
+          <div class="rounded-xl bg-violet-50/70 border border-violet-200 p-3.5">
+            <div class="text-[11px] font-bold uppercase text-violet-700">Mastery Ceiling</div>
+            <div id="rep-rate" class="text-2xl font-black text-violet-900 tabular-nums mt-0.5">--</div>
+            <div id="rep-mastery-sub" class="text-xs text-violet-800/80">high-ceiling puzzles</div>
+          </div>
+          <div class="rounded-xl bg-rose-50/70 border border-rose-200 p-3.5">
+            <div class="text-[11px] font-bold uppercase text-rose-700">Slowdowns</div>
+            <div id="rep-stuck-count" class="text-2xl font-black text-rose-900 tabular-nums mt-0.5">--</div>
+            <div id="rep-pace-summary" class="text-xs text-rose-800/80">bottlenecks</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PERSONAL NOTE FROM YOUR BEHAVIORAL ANALYST (Warm Human Touch!) -->
+      <div class="bg-gradient-to-br from-amber-50/80 via-white to-indigo-50/60 rounded-2xl border border-amber-200/80 p-6 shadow-sm space-y-3 print-break">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-amber-500 text-white flex items-center justify-center font-black text-sm shrink-0">
+            <i data-lucide="message-circle-heart" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900">A Personal Note on Your Unique Mind</h3>
+            <p class="text-xs text-slate-500">Every mind is valuable — here is how yours works best and where it can flourish next</p>
+          </div>
+        </div>
+        <p id="rep-human-letter" class="text-sm sm:text-base text-slate-700 leading-relaxed"></p>
+      </div>
+
+      <!-- YOUR COGNITIVE & BEHAVIORAL BLUEPRINT (Side-by-Side Ring Cards!) -->
+      <div class="space-y-4">
+        <div class="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">8-Skill Deep Dive</span>
+            <h3 class="text-xl sm:text-2xl font-black text-slate-900">Your Cognitive &amp; Behavioral Blueprint</h3>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-500">How each skill supports your daily life and simple ways to strengthen it.</p>
+        </div>
+        <div id="rep-blueprint-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
+      <!-- RADAR + SILENT SPEED CHARTS -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 print-break">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="mb-3">
+            <h3 class="font-extrabold text-slate-900 text-base">8-Domain Mind &amp; Behavior Radar</h3>
+            <p class="text-xs text-slate-500">Your unique balance across logic, IQ, memory, room-reading, and emotional steadiness.</p>
+          </div>
+          <div class="relative h-72">
+            <canvas id="chart-radar"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="mb-3">
+            <h3 class="font-extrabold text-slate-900 text-base">Silent Speed &amp; Rhythm Map</h3>
+            <p class="text-xs text-slate-500">Where you felt effortless (Fast/Optimal) vs. where you paused longer to think.</p>
+          </div>
+          <div class="relative h-72">
+            <canvas id="chart-timing"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- PERSONALITY & PROBLEM METHOD (Side-by-Side Colorful Cards) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="bg-white rounded-2xl border-l-4 border-l-indigo-600 border border-slate-200 p-5 shadow-sm space-y-2.5 print-break">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-extrabold text-slate-900 text-base">Cognitive Personality Type</h3>
+            <span id="rep-personality-tag" class="text-xs font-bold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700">--</span>
+          </div>
+          <p id="rep-personality-desc" class="text-sm sm:text-base text-slate-700 leading-relaxed"></p>
+        </div>
+
+        <div class="bg-white rounded-2xl border-l-4 border-l-violet-600 border border-slate-200 p-5 shadow-sm space-y-2.5 print-break">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-extrabold text-slate-900 text-base">Method of Analyzing Problems</h3>
+            <span id="rep-analysis-tag" class="text-xs font-bold px-3 py-1 rounded-full bg-violet-50 text-violet-700">--</span>
+          </div>
+          <p id="rep-analysis-desc" class="text-sm sm:text-base text-slate-700 leading-relaxed"></p>
+        </div>
+      </div>
+
+      <!-- BOTTLENECKS & WAYS TO IMPROVE -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 print-break">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center"><i data-lucide="gauge" class="w-4 h-4"></i></div>
+            <div>
+              <h3 class="font-extrabold text-slate-900 text-base">Where You Paused or Rushed</h3>
+              <p class="text-xs text-slate-500">Questions where extra time or quick haste gave useful clues.</p>
+            </div>
+          </div>
+          <div id="rep-bottlenecks" class="space-y-2.5 text-sm"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center"><i data-lucide="trending-up" class="w-4 h-4"></i></div>
+            <div>
+              <h3 class="font-extrabold text-slate-900 text-base">Practical Ways to Improve</h3>
+              <p class="text-xs text-slate-500">Encouraging, realistic habits tailored to your highest-growth areas.</p>
+            </div>
+          </div>
+          <div id="rep-improvements" class="space-y-2.5 text-sm"></div>
+        </div>
+      </div>
+
+      <!-- Question-by-Question Audit Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="font-extrabold text-slate-900 text-base">Question-by-Question Timing &amp; Answer Breakdown</h3>
+            <p class="text-xs text-slate-500">Filter by pace or outcome to review every question's timing and clear logic.</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5 no-print" id="audit-filters">
+            <button type="button" data-filter="all" class="audit-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-900 text-white">All</button>
+            <button type="button" data-filter="stuck" class="audit-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">Slow / Stuck</button>
+            <button type="button" data-filter="wrong" class="audit-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">Missed</button>
+            <button type="button" data-filter="fast" class="audit-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">Fast</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-500 text-xs uppercase">
+                <th class="py-2.5 pr-3 font-bold">#</th>
+                <th class="py-2.5 px-3 font-bold">Domain</th>
+                <th class="py-2.5 px-3 font-bold">Time</th>
+                <th class="py-2.5 px-3 font-bold">Pace</th>
+                <th class="py-2.5 px-3 font-bold">Result</th>
+                <th class="py-2.5 pl-3 font-bold">Clear Explanation</th>
+              </tr>
+            </thead>
+            <tbody id="rep-audit-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: METHODOLOGY ==================== -->
+    <section id="view-methodology" class="hidden fade-in space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900">How CognisLab Measures IQ, Mind &amp; Behavior</h2>
+            <p class="text-sm text-slate-500 mt-0.5">Built for individual self-awareness and growth — never for ranking people against each other.</p>
+          </div>
+          <button id="btn-back-to-test" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold transition-colors">
+            Take Assessment
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-slate-700">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <div class="font-bold text-slate-900">1. Fair Age &amp; Life-Stage Calibration</div>
+            <p>Expected pace adapts gently to your age and education stage so children, young adults, and mature thinkers are each evaluated with fairness. Scoring is strictly <strong>gender-neutral</strong>.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <div class="font-bold text-slate-900">2. Silent Timing Without Anxiety</div>
+            <p>No ticking timer appears while you think. Behind the scenes, CognisLab records your natural pace to highlight which questions felt effortless and where you paused.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-indigo-50/60 border border-indigo-200 space-y-1.5 md:col-span-2">
+            <div class="font-bold text-indigo-950">3. Growth-First Philosophy (Zero Ego Labels)</div>
+            <p>Rather than telling anyone they are "better than X% of humans," CognisLab presents your personal <strong>IQ Level</strong>, your <strong>8-Skill Blueprint</strong> across Fluid IQ, Working Memory, Environmental Focus, Reading the Room, and Emotional Control, and realistic habits to keep growing.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: PRIVATE RESEARCHER ADMIN PANEL ==================== -->
+    <section id="view-research" class="hidden fade-in space-y-6">
+      <div id="research-lock-card" class="max-w-md mx-auto bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm space-y-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center shrink-0">
+            <i data-lucide="lock" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="font-extrabold text-slate-900 text-lg">Researcher Access Only</h2>
+            <p class="text-xs text-slate-500">Enter your private PIN to view participant reach &amp; export data.</p>
+          </div>
+        </div>
+        <form id="research-pin-form" class="space-y-3">
+          <div>
+            <label for="input-research-pin" class="block text-xs font-bold text-slate-700 uppercase mb-1">Researcher PIN</label>
+            <input id="input-research-pin" type="password" inputmode="numeric" placeholder="Enter PIN" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <p id="pin-error" class="hidden text-xs text-rose-600 font-semibold mt-1">Incorrect PIN. Please try again.</p>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition-colors">
+            Unlock Research Dashboard
+          </button>
+        </form>
+      </div>
+
+      <div id="research-dashboard" class="hidden space-y-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Private Research Monitor</span>
+              <h2 class="text-xl font-black text-slate-900">Participant Reach, Age &amp; Country Log</h2>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="btn-export-csv" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                Download Research CSV
+              </button>
+              <button id="btn-copy-csv" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold flex items-center gap-1.5">
+                <i data-lucide="copy" class="w-4 h-4"></i>
+                Copy Table
+              </button>
+              <button id="btn-lock-research" type="button" class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-semibold">
+                Lock
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="rounded-xl bg-indigo-50 border border-indigo-100 p-3.5">
+              <div class="text-[11px] font-bold uppercase text-indigo-700">Total Participants</div>
+              <div id="res-total-count" class="text-2xl font-black text-indigo-950 tabular-nums mt-0.5">0</div>
+            </div>
+            <div class="rounded-xl bg-blue-50 border border-blue-100 p-3.5">
+              <div class="text-[11px] font-bold uppercase text-blue-700">Countries Reached</div>
+              <div id="res-country-count" class="text-2xl font-black text-blue-950 tabular-nums mt-0.5">0</div>
+            </div>
+            <div class="rounded-xl bg-emerald-50 border border-emerald-100 p-3.5">
+              <div class="text-[11px] font-bold uppercase text-emerald-700">Average Age</div>
+              <div id="res-avg-age" class="text-2xl font-black text-emerald-950 tabular-nums mt-0.5">--</div>
+            </div>
+            <div class="rounded-xl bg-amber-50 border border-amber-100 p-3.5">
+              <div class="text-[11px] font-bold uppercase text-amber-700">Average IQ</div>
+              <div id="res-avg-iq" class="text-2xl font-black text-amber-950 tabular-nums mt-0.5">--</div>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500 text-xs uppercase bg-slate-50">
+                  <th class="py-2.5 px-3 font-bold">Date</th>
+                  <th class="py-2.5 px-3 font-bold">Name</th>
+                  <th class="py-2.5 px-3 font-bold">Age</th>
+                  <th class="py-2.5 px-3 font-bold">Country</th>
+                  <th class="py-2.5 px-3 font-bold">Gender</th>
+                  <th class="py-2.5 px-3 font-bold">IQ Score</th>
+                  <th class="py-2.5 px-3 font-bold">Accuracy</th>
+                  <th class="py-2.5 px-3 font-bold">Avg Speed</th>
+                </tr>
+              </thead>
+              <tbody id="research-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-slate-100">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+              <div class="font-bold text-slate-900 text-xs uppercase">Optional: Remote Google Sheet / Formspree Sync</div>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Participants on this device are logged automatically above. If you host CognisLab online for remote users, paste a public HTTPS webhook URL to collect every participant centrally:
+              </p>
+              <div class="flex gap-2">
+                <input id="input-webhook-url" type="url" placeholder="https://formspree.io/f/your-id" class="flex-1 px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white" />
+                <button id="btn-save-webhook" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold">Save</button>
+              </div>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+              <div class="font-bold text-slate-900 text-xs uppercase">Researcher PIN &amp; Data Controls</div>
+              <p class="text-xs text-slate-600">Update your private Researcher PIN or clear local test records.</p>
+              <div class="flex flex-wrap gap-2">
+                <input id="input-new-pin" type="password" inputmode="numeric" placeholder="New 4+ digit PIN" class="w-36 px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white" />
+                <button id="btn-update-pin" type="button" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold">Update PIN</button>
+                <button id="btn-clear-records" type="button" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold">Clear Log</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Share & Copy HTML Modal -->
+  <div id="share-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-lg w-full p-5 sm:p-6 space-y-4 fade-in">
+      <div class="flex items-center justify-between gap-3 border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+            <i data-lucide="code-2" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-slate-900 text-base">Share CognisLab or Copy HTML</h3>
+            <p class="text-xs text-slate-500">One self-contained file — ready to share or host free</p>
+          </div>
+        </div>
+        <button id="btn-close-share" type="button" aria-label="Close" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <button id="btn-copy-html" type="button" class="px-4 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold flex items-center justify-center gap-2 transition-colors">
+          <i data-lucide="copy" class="w-4 h-4"></i>
+          Copy Full HTML Code
+        </button>
+        <button id="btn-save-html" type="button" class="px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-bold flex items-center justify-center gap-2 transition-colors">
+          <i data-lucide="file-code" class="w-4 h-4"></i>
+          Save / Share index.html
+        </button>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-1.5 leading-relaxed">
+        <div class="font-bold text-slate-800">Turn into a free shareable link in 30 seconds:</div>
+        <p>1. Tap <strong>Save / Share index.html</strong> (or download the ZIP file attached in chat).</p>
+        <p>2. Open <strong>app.netlify.com/drop</strong> or <strong>tiiny.host</strong> and drop the file or ZIP.</p>
+        <p>3. Copy your public link and share it with anyone on WhatsApp, phone, or desktop!</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== COUNTRY LIST ====================
+    const COUNTRIES = [
+      'India', 'United States', 'United Kingdom', 'Canada', 'Australia', 'United Arab Emirates',
+      'Singapore', 'Germany', 'France', 'Netherlands', 'Japan', 'South Korea', 'Brazil', 'Mexico',
+      'South Africa', 'Nigeria', 'Kenya', 'Egypt', 'Saudi Arabia', 'Qatar', 'Malaysia', 'Indonesia',
+      'Philippines', 'Thailand', 'Vietnam', 'Bangladesh', 'Pakistan', 'Sri Lanka', 'Nepal',
+      'New Zealand', 'Ireland', 'Italy', 'Spain', 'Portugal', 'Sweden', 'Norway', 'Switzerland',
+      'Poland', 'Turkey', 'Israel', 'Argentina', 'Colombia', 'Chile', 'China', 'Taiwan', 'Other'
+    ];
+
+    // ==================== 8 DOMAIN DEFINITIONS ====================
+    const DOMAINS = {
+      logic: {
+        name: 'Logical Reasoning',
+        short: 'Logic',
+        color: '#4f46e5',
+        rgb: [79, 70, 229],
+        badge: 'bg-indigo-50 text-indigo-700',
+        weight: 0.14,
+        whatItDoes: 'Logical reasoning helps you separate clear facts from assumptions, spot contradictions, and reach sound conclusions calmly.',
+        drill: 'Spend 5 minutes a day on simple "if-then" statements and short ordering puzzles—always anchor the fixed clue first before testing possibilities.'
+      },
+      patterns: {
+        name: 'Pattern Recognition',
+        short: 'Patterns',
+        color: '#7c3aed',
+        rgb: [124, 58, 237],
+        badge: 'bg-violet-50 text-violet-700',
+        weight: 0.14,
+        whatItDoes: 'Visual and numerical pattern recognition lets you decode hidden rules smoothly—valuable for learning new skills and spotting trends early.',
+        drill: 'When facing visual sequences, track one rule at a time—first check rotation or count, then check fill style—instead of guessing all at once.'
+      },
+      true_iq: {
+        name: 'True IQ & Abstract',
+        short: 'True IQ',
+        color: '#2563eb',
+        rgb: [37, 99, 235],
+        badge: 'bg-blue-50 text-blue-700',
+        weight: 0.15,
+        whatItDoes: 'Abstract IQ reflects mental flexibility—connecting relationships, resisting quick intuition traps, and thinking clearly through unfamiliar ideas.',
+        drill: 'Pause for 2 calm seconds whenever an answer feels "too obvious"—classic brain-teaser traps reward a relaxed second glance.'
+      },
+      memory: {
+        name: 'Working Memory',
+        short: 'Memory',
+        color: '#0284c7',
+        rgb: [2, 132, 199],
+        badge: 'bg-sky-50 text-sky-700',
+        weight: 0.13,
+        whatItDoes: 'Working memory is your mind\'s active workspace. It supports listening, focus, mental math, and keeping track of details in busy moments.',
+        drill: 'Practice "chunking"—group 5–6 items into 2 small pairs and picture them clearly for two seconds to boost everyday recall.'
+      },
+      problem_solving: {
+        name: 'Problem Solving',
+        short: 'Problem Solving',
+        color: '#059669',
+        rgb: [5, 150, 105],
+        badge: 'bg-emerald-50 text-emerald-700',
+        weight: 0.13,
+        whatItDoes: 'Practical problem solving turns messy constraints into clear action—helping you troubleshoot snags and make the most of limited time.',
+        drill: 'Before fixing a snag, confirm what is already working to rule out false causes, and check if two smaller steps accomplish more than one big step.'
+      },
+      environment: {
+        name: 'Environmental Focus',
+        short: 'Env. Focus',
+        color: '#d97706',
+        rgb: [217, 119, 6],
+        badge: 'bg-amber-50 text-amber-700',
+        weight: 0.10,
+        whatItDoes: 'Environmental awareness keeps you grounded in your physical space—noticing quiet cues, filtering noisy distractions, and staying oriented.',
+        drill: 'Whenever you enter a new room, take a calm 10-second scan of the air, lighting, exits, and what genuinely needs attention right now.'
+      },
+      social_room: {
+        name: 'Reading the Room',
+        short: 'Read the Room',
+        color: '#e11d48',
+        rgb: [225, 29, 72],
+        badge: 'bg-rose-50 text-rose-700',
+        weight: 0.10,
+        whatItDoes: 'Reading the room is your human radar—noticing unspoken discomfort, subtle time cues, and group energy so people feel respected around you.',
+        drill: 'In group conversations, notice posture, eye contact, and who suddenly goes quiet—then respond gently rather than pushing straight ahead.'
+      },
+      emotional_mind: {
+        name: 'Mind & Emotional Control',
+        short: 'Emotional Mind',
+        color: '#0d9488',
+        rgb: [13, 148, 136],
+        badge: 'bg-teal-50 text-teal-700',
+        weight: 0.11,
+        whatItDoes: 'Emotional handling and mind awareness keep your intelligence steady under pressure—preventing frustration, ego, or past costs from clouding judgment.',
+        drill: 'When irritation or embarrassment rises, name the feeling quietly ("I feel frustrated right now") and take one slow breath before responding.'
+      }
+    };
+
+    // ==================== VISUAL SVG BUILDERS ====================
+    function makeArmTileSvg(dir, dotCorner, solid) {
+      const arms = {
+        up: '<line x1="40" y1="14" x2="40" y2="40" stroke="#4f46e5" stroke-width="4" stroke-linecap="round"/>',
+        right: '<line x1="40" y1="40" x2="66" y2="40" stroke="#4f46e5" stroke-width="4" stroke-linecap="round"/>',
+        down: '<line x1="40" y1="40" x2="40" y2="66" stroke="#4f46e5" stroke-width="4" stroke-linecap="round"/>',
+        left: '<line x1="14" y1="40" x2="40" y2="40" stroke="#4f46e5" stroke-width="4" stroke-linecap="round"/>'
+      };
+      const dots = { tl: [24, 24], tr: [56, 24], br: [56, 56], bl: [24, 56] };
+      const [cx, cy] = dots[dotCorner];
+      const circle = solid
+        ? `<circle cx="${cx}" cy="${cy}" r="6" fill="#4f46e5"/>`
+        : `<circle cx="${cx}" cy="${cy}" r="6" fill="none" stroke="#4f46e5" stroke-width="2.5"/>`;
+      return `
+        <svg width="76" height="76" viewBox="0 0 80 80" class="rounded-lg border border-slate-300 bg-white shrink-0">
+          <rect x="14" y="14" width="52" height="52" fill="none" stroke="#334155" stroke-width="2.5"/>
+          ${arms[dir]}
+          ${circle}
+        </svg>
+      `;
+    }
+
+    function makeDiamondTileSvg(count, solid) {
+      const positions = {
+        1: [[40, 40]],
+        2: [[26, 40], [54, 40]],
+        3: [[40, 24], [25, 52], [55, 52]],
+        4: [[26, 26], [54, 26], [26, 54], [54, 54]],
+        5: [[22, 24], [58, 24], [40, 40], [22, 56], [58, 56]]
+      };
+      const pts = positions[count] || positions[4];
+      const fill = solid ? '#7c3aed' : '#ffffff';
+      const shapes = pts.map(([x, y]) =>
+        `<polygon points="${x},${y - 9} ${x + 9},${y} ${x},${y + 9} ${x - 9},${y}" fill="${fill}" stroke="#7c3aed" stroke-width="2.5"/>`
+      ).join('');
+      return `
+        <svg width="76" height="76" viewBox="0 0 80 80" class="rounded-lg border border-slate-300 bg-white shrink-0">
+          ${shapes}
+        </svg>
+      `;
+    }
+
+    function makeMatrixCellSvg(shape, fillMode, size = 62) {
+      const stroke = '#4f46e5';
+      const fill = fillMode === 'solid' ? '#4f46e5' : '#ffffff';
+      let inner = '';
+      if (shape === 'circle') {
+        inner = `<circle cx="32" cy="32" r="16" fill="${fill}" stroke="${stroke}" stroke-width="3"/>`;
+        if (fillMode === 'dot') inner += `<circle cx="32" cy="32" r="5" fill="${stroke}"/>`;
+      } else if (shape === 'square') {
+        inner = `<rect x="16" y="16" width="32" height="32" rx="3" fill="${fill}" stroke="${stroke}" stroke-width="3"/>`;
+        if (fillMode === 'dot') inner += `<circle cx="32" cy="32" r="5" fill="${stroke}"/>`;
+      } else {
+        inner = `<polygon points="32,14 49,47 15,47" fill="${fill}" stroke="${stroke}" stroke-width="3" stroke-linejoin="round"/>`;
+        if (fillMode === 'dot') inner += `<circle cx="32" cy="36" r="4.5" fill="${stroke}"/>`;
+      }
+      return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" class="rounded-lg border border-slate-300 bg-white shrink-0">${inner}</svg>`;
+    }
+
+    const PATTERN_SVG_P4 = `
+      <div class="flex flex-col items-center gap-2">
+        <div class="text-xs font-semibold text-slate-500">Every row and column follows a strict shape &amp; fill rule. Complete the bottom-right cell:</div>
+        <div class="grid grid-cols-3 gap-2 p-2.5 bg-slate-100 rounded-xl border border-slate-200">
+          ${makeMatrixCellSvg('circle', 'solid')}
+          ${makeMatrixCellSvg('square', 'dot')}
+          ${makeMatrixCellSvg('triangle', 'hollow')}
+          ${makeMatrixCellSvg('square', 'hollow')}
+          ${makeMatrixCellSvg('triangle', 'solid')}
+          ${makeMatrixCellSvg('circle', 'dot')}
+          ${makeMatrixCellSvg('triangle', 'dot')}
+          ${makeMatrixCellSvg('circle', 'hollow')}
+          <div class="w-[62px] h-[62px] rounded-lg border-2 border-dashed border-indigo-500 bg-indigo-50 flex items-center justify-center text-2xl font-black text-indigo-600">?</div>
+        </div>
+      </div>
+    `;
+
+    const PATTERN_SVG_P2 = `
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <div class="text-center">${makeArmTileSvg('up', 'tl', true)}<div class="text-[11px] text-slate-500 mt-1">Frame 1</div></div>
+        <span class="text-slate-400 font-bold">&rarr;</span>
+        <div class="text-center">${makeArmTileSvg('right', 'tr', false)}<div class="text-[11px] text-slate-500 mt-1">Frame 2</div></div>
+        <span class="text-slate-400 font-bold">&rarr;</span>
+        <div class="text-center">${makeArmTileSvg('down', 'br', true)}<div class="text-[11px] text-slate-500 mt-1">Frame 3</div></div>
+        <span class="text-slate-400 font-bold">&rarr;</span>
+        <div class="text-center">
+          <div class="w-[76px] h-[76px] rounded-lg border-2 border-dashed border-indigo-400 bg-indigo-50 flex items-center justify-center text-2xl font-bold text-indigo-600">?</div>
+          <div class="text-[11px] text-indigo-600 font-semibold mt-1">Frame 4</div>
+        </div>
+      </div>
+    `;
+
+    const PATTERN_SVG_P3 = `
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <div class="text-center">${makeDiamondTileSvg(1, true)}<div class="text-[11px] text-slate-500 mt-1">Frame 1</div></div>
+        <span class="text-slate-400 font-bold">&rarr;</span>
+        <div class="text-center">${makeDiamondTileSvg(2, false)}<div class="text-[11px] text-slate-500 mt-1">Frame 2</div></div>
+        <span class="text-slate-400 font-bold">&rarr;</span>
+        <div class="text-center">${makeDiamondTileSvg(3, true)}<div class="text-[11px] text-slate-500 mt-1">Frame 3</div></div>
+        <span class="text-slate-400 font-bold">&rarr;</span>
+        <div class="text-center">
+          <div class="w-[76px] h-[76px] rounded-lg border-2 border-dashed border-violet-400 bg-violet-50 flex items-center justify-center text-2xl font-bold text-violet-600">?</div>
+          <div class="text-[11px] text-violet-600 font-semibold mt-1">Frame 4</div>
+        </div>
+      </div>
+    `;
+
+    const MEMORY_GRID_M2 = `
+      <div class="text-center space-y-2">
+        <div class="text-xs font-semibold text-slate-500 uppercase">Observe the 4 highlighted grid coordinates</div>
+        <svg width="186" height="186" viewBox="0 0 186 186" class="mx-auto">
+          <rect x="3" y="3" width="56" height="56" rx="8" fill="#4f46e5" stroke="#312e81" stroke-width="2"/>
+          <text x="31" y="36" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">A1</text>
+          <rect x="65" y="3" width="56" height="56" rx="8" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2"/>
+          <text x="93" y="36" text-anchor="middle" fill="#64748b" font-size="14" font-weight="600">A2</text>
+          <rect x="127" y="3" width="56" height="56" rx="8" fill="#4f46e5" stroke="#312e81" stroke-width="2"/>
+          <text x="155" y="36" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">A3</text>
+          <rect x="3" y="65" width="56" height="56" rx="8" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2"/>
+          <text x="31" y="98" text-anchor="middle" fill="#64748b" font-size="14" font-weight="600">B1</text>
+          <rect x="65" y="65" width="56" height="56" rx="8" fill="#4f46e5" stroke="#312e81" stroke-width="2"/>
+          <text x="93" y="98" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">B2</text>
+          <rect x="127" y="65" width="56" height="56" rx="8" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2"/>
+          <text x="155" y="98" text-anchor="middle" fill="#64748b" font-size="14" font-weight="600">B3</text>
+          <rect x="3" y="127" width="56" height="56" rx="8" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2"/>
+          <text x="31" y="160" text-anchor="middle" fill="#64748b" font-size="14" font-weight="600">C1</text>
+          <rect x="65" y="127" width="56" height="56" rx="8" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2"/>
+          <text x="93" y="160" text-anchor="middle" fill="#64748b" font-size="14" font-weight="600">C2</text>
+          <rect x="127" y="127" width="56" height="56" rx="8" fill="#4f46e5" stroke="#312e81" stroke-width="2"/>
+          <text x="155" y="160" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">C3</text>
+        </svg>
+      </div>
+    `;
+
+    const ENV_SCENE_E1 = `
+      <div class="space-y-2">
+        <div class="text-xs font-semibold text-slate-500">Room Environment Snapshot (3:00 PM):</div>
+        <svg viewBox="0 0 460 140" class="w-full max-w-lg mx-auto rounded-xl border border-slate-200 bg-white">
+          <rect x="12" y="12" width="132" height="116" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+          <text x="24" y="32" font-size="11" font-weight="700" fill="#334155">CLOCK</text>
+          <circle cx="78" cy="76" r="30" fill="#fff" stroke="#334155" stroke-width="2"/>
+          <line x1="78" y1="76" x2="78" y2="54" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="78" y1="76" x2="96" y2="76" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/>
+          <text x="78" y="120" text-anchor="middle" font-size="10" fill="#64748b">3:00 PM</text>
+          <rect x="160" y="12" width="140" height="116" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+          <text x="172" y="32" font-size="11" font-weight="700" fill="#334155">AIR QUALITY</text>
+          <text x="172" y="56" font-size="11" fill="#0f172a">Temp: 22°C (Ideal)</text>
+          <text x="172" y="78" font-size="11" font-weight="700" fill="#b45309">Air: Stale / High CO₂</text>
+          <text x="172" y="100" font-size="11" font-weight="600" fill="#b45309">Windows: CLOSED</text>
+          <rect x="316" y="12" width="132" height="116" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+          <text x="328" y="32" font-size="11" font-weight="700" fill="#334155">ROOM STATUS</text>
+          <rect x="332" y="46" width="100" height="22" rx="5" fill="#dcfce7" stroke="#86efac"/>
+          <text x="382" y="61" text-anchor="middle" font-size="10" font-weight="600" fill="#166534">Exit: Clear</text>
+          <rect x="332" y="76" width="100" height="22" rx="5" fill="#e0e7ff" stroke="#a5b4fc"/>
+          <text x="382" y="91" text-anchor="middle" font-size="10" font-weight="600" fill="#3730a3">Lights: Balanced</text>
+        </svg>
+      </div>
+    `;
+
+    // ==================== 24 PROFESSIONALLY REWRITTEN QUESTIONS (8 DOMAINS × 3) ====================
+    const QUESTION_BANK = [
+      // 1. LOGICAL REASONING
+      {
+        id: 'L1', domain: 'logic', expectedSec: 16,
+        prompt: 'Every violin is a musical instrument. No hammer is a musical instrument. Based strictly on these two statements, which conclusion must be true?',
+        options: ['No violin is a hammer.', 'Some hammers are violins.', 'All musical instruments are violins.', 'Some violins are hammers.'],
+        correct: 0,
+        explanation: 'Because all violins belong to musical instruments and hammers are entirely outside that group, no violin can be a hammer.'
+      },
+      {
+        id: 'L2', domain: 'logic', expectedSec: 15,
+        prompt: 'Whenever the motion sensor is triggered, the hallway light switches on immediately. Right now, the hallway light is off. What must be true?',
+        options: ['The motion sensor was not triggered.', 'The sensor triggered briefly.', 'The light will turn on shortly.', 'The hallway is empty.'],
+        correct: 0,
+        explanation: 'If triggering the sensor always turns on the light, an unlit hallway guarantees the sensor was not triggered.'
+      },
+      {
+        id: 'L3', domain: 'logic', expectedSec: 22,
+        prompt: 'Four speakers—Clara, David, Elena, and Farhan—present sequentially. Elena speaks last. Farhan speaks directly before Elena. Clara speaks earlier than David. Who opens the session first?',
+        options: ['Clara', 'David', 'Farhan', 'Elena'],
+        correct: 0,
+        explanation: 'Elena is 4th and Farhan is 3rd directly before her. That leaves 1st and 2nd for Clara and David—since Clara speaks earlier, the order is Clara, David, Farhan, Elena.'
+      },
+
+      // 2. PATTERN RECOGNITION (Visual SVG Options)
+      {
+        id: 'P1', domain: 'patterns', expectedSec: 16,
+        prompt: 'Determine the next value in this numerical progression:   4,  9,  19,  39,  ?',
+        options: ['59', '77', '79', '81'],
+        correct: 2,
+        explanation: 'Each term doubles the previous value and adds 1 (39 × 2 + 1 = 79).'
+      },
+      {
+        id: 'P2', domain: 'patterns', expectedSec: 20,
+        visualOptions: true,
+        prompt: 'Examine how both the rotating arm and the corner marker progress from Frame 1 to Frame 3. Which tile completes Frame 4?',
+        visual: PATTERN_SVG_P2,
+        options: [
+          { label: 'Left arm, hollow bottom-left dot', svg: makeArmTileSvg('left', 'bl', false) },
+          { label: 'Left arm, solid bottom-left dot', svg: makeArmTileSvg('left', 'bl', true) },
+          { label: 'Up arm, hollow top-left dot', svg: makeArmTileSvg('up', 'tl', false) },
+          { label: 'Right arm, solid bottom-left dot', svg: makeArmTileSvg('right', 'bl', true) }
+        ],
+        correct: 0,
+        explanation: 'The arm rotates 90° clockwise each frame (Up → Right → Down → Left), while the marker moves one corner clockwise and alternates solid and hollow.'
+      },
+      {
+        id: 'P3', domain: 'patterns', expectedSec: 18,
+        visualOptions: true,
+        prompt: 'Observe how both the symbol count and fill style evolve across Frames 1 to 3. Which tile belongs in Frame 4?',
+        visual: PATTERN_SVG_P3,
+        options: [
+          { label: '4 hollow diamonds', svg: makeDiamondTileSvg(4, false) },
+          { label: '4 solid diamonds', svg: makeDiamondTileSvg(4, true) },
+          { label: '3 hollow diamonds', svg: makeDiamondTileSvg(3, false) },
+          { label: '5 hollow diamonds', svg: makeDiamondTileSvg(5, false) }
+        ],
+        correct: 0,
+        explanation: 'The count increases by 1 each frame (1 → 2 → 3 → 4) while the fill alternates Solid → Hollow → Solid → Hollow.'
+      },
+
+      // 3. TRUE IQ & ABSTRACT REASONING
+      {
+        id: 'IQ1', domain: 'true_iq', expectedSec: 14,
+        prompt: 'Complete the relationship:  Scale is to Weight as Clock is to ___?',
+        options: ['Motion', 'Time', 'Speed', 'Calendar'],
+        correct: 1,
+        explanation: 'A scale measures weight; a clock measures time.'
+      },
+      {
+        id: 'IQ2', domain: 'true_iq', expectedSec: 14,
+        prompt: 'Identify the single item that does not share the core geometric property of the other three:',
+        options: ['Rectangle', 'Pentagon', 'Oval', 'Sphere'],
+        correct: 3,
+        explanation: 'Rectangle, Pentagon, and Oval are flat two-dimensional shapes, whereas a Sphere is a three-dimensional solid.'
+      },
+      {
+        id: 'IQ3', domain: 'true_iq', expectedSec: 20,
+        prompt: 'If 6 printers produce 6 posters in 6 minutes, how many minutes will 60 printers take to produce 60 posters?',
+        options: ['1 minute', '6 minutes', '10 minutes', '60 minutes'],
+        correct: 1,
+        explanation: 'Each printer produces 1 poster in 6 minutes, so 60 printers operating in parallel produce 60 posters in 6 minutes.'
+      },
+
+      // 4. WORKING MEMORY
+      {
+        id: 'M1', domain: 'memory', expectedSec: 16,
+        memorySeconds: 6,
+        memoryStimulus: `
+          <div class="text-center space-y-2">
+            <div class="text-xs font-semibold text-slate-500 uppercase">Retain this 5-character code</div>
+            <div class="text-3xl sm:text-4xl font-extrabold tracking-[0.3em] text-indigo-700 font-mono bg-white px-6 py-4 rounded-xl border border-indigo-200 shadow-sm">8 T 3 M 6</div>
+          </div>
+        `,
+        prompt: 'From the five-character code shown, what was the center character, and what is the sum of the three digits?',
+        options: ['3, sum 17', 'T, sum 17', '3, sum 18', 'M, sum 16'],
+        correct: 0,
+        explanation: 'The code was 8, T, 3, M, 6. The center character is 3, and 8 + 3 + 6 = 17.'
+      },
+      {
+        id: 'M2', domain: 'memory', expectedSec: 18,
+        memorySeconds: 6,
+        memoryStimulus: MEMORY_GRID_M2,
+        prompt: 'Recall the exact four coordinates that were highlighted in the grid.',
+        options: ['A1, A3, B2, C3', 'A1, A2, B2, C3', 'A1, A3, B1, C3', 'A2, A3, B2, C1'],
+        correct: 0,
+        explanation: 'The four highlighted coordinates were A1, A3, B2, and C3.'
+      },
+      {
+        id: 'M3', domain: 'memory', expectedSec: 18,
+        memorySeconds: 6,
+        memoryStimulus: `
+          <div class="max-w-md text-sm text-slate-800 bg-white p-4 rounded-xl border border-slate-200 space-y-2">
+            <div class="text-xs font-bold text-sky-700 uppercase">Retain These Two Dispatch Details</div>
+            <p>&bull; <strong>Train 18</strong> departs from <strong>Platform East</strong> (<strong>Amber</strong> pass).</p>
+            <p>&bull; <strong>Train 25</strong> departs from <strong>Platform West</strong> (<strong>Silver</strong> pass).</p>
+          </div>
+        `,
+        prompt: 'Which train departs from Platform West, and which pass color belongs to Platform East?',
+        options: ['Train 25 & Amber', 'Train 18 & Silver', 'Train 25 & Silver', 'Train 18 & Amber'],
+        correct: 0,
+        explanation: 'Train 25 departs from Platform West, and Platform East requires the Amber pass.'
+      },
+
+      // 5. PROBLEM SOLVING
+      {
+        id: 'PS1', domain: 'problem_solving', expectedSec: 24,
+        prompt: 'A small oven fits 2 loaves at a time. Each loaf needs 4 minutes on the top rack and 4 minutes on the bottom rack (8 minutes total). What is the shortest time to finish 3 loaves?',
+        options: ['8 minutes', '12 minutes', '16 minutes', '24 minutes'],
+        correct: 1,
+        explanation: '12 minutes total: Bake L1 & L2 top (0–4m), L1 bottom & L3 top (4–8m), then L2 bottom & L3 bottom (8–12m).'
+      },
+      {
+        id: 'PS2', domain: 'problem_solving', expectedSec: 16,
+        prompt: 'A desk fan fails to start. When you plug a reading lamp into the exact same wall outlet, the lamp lights up normally. Where should you inspect next?',
+        options: ['The building\'s main breaker', 'The fan\'s power cord, switch, or motor', 'The neighborhood power grid', 'The reading lamp\'s bulb'],
+        correct: 1,
+        explanation: 'Because the outlet delivers power normally, the issue is isolated to the fan itself.'
+      },
+      {
+        id: 'PS3', domain: 'problem_solving', expectedSec: 20,
+        prompt: 'You have 40 minutes for equal-value errands: Errand A takes 25 min, Errand B takes 20 min, and Errand C takes 20 min. Which combination completes the most errands?',
+        options: ['Errand A alone', 'Errand B + Errand C', 'Errand A + Errand B', 'None within 40 minutes'],
+        correct: 1,
+        explanation: 'Errand B (20m) + Errand C (20m) fits cleanly in 40 minutes, completing two full errands instead of one.'
+      },
+
+      // 6. ENVIRONMENTAL FOCUS
+      {
+        id: 'E1', domain: 'environment', expectedSec: 18,
+        prompt: 'Review the room environment snapshot at 3:00 PM. Occupants begin feeling sluggish and unfocused—which condition explains this?',
+        visual: ENV_SCENE_E1,
+        options: ['Room temperature is excessive', 'Closed windows and stale, high-CO₂ air', 'Lighting levels are too harsh', 'The room exit is obstructed'],
+        correct: 1,
+        explanation: 'Temperature (22°C) and lighting are ideal, whereas closed windows and elevated CO₂ directly cause drowsiness.'
+      },
+      {
+        id: 'E2', domain: 'environment', expectedSec: 15,
+        prompt: 'Four events occur simultaneously at home: a promotional phone alert chimes, water begins overflowing a sink, a casual group message arrives, and a television ad plays. Which requires immediate action?',
+        options: ['Read the group message', 'Shut off the overflowing sink', 'Mute the television', 'Dismiss the phone alert'],
+        correct: 1,
+        explanation: 'An overflowing sink poses an immediate physical hazard, while the other three are routine distractions.'
+      },
+      {
+        id: 'E3', domain: 'environment', expectedSec: 18,
+        prompt: 'You enter a courtyard walking EAST, make a RIGHT turn along a garden path, and then make a LEFT turn toward a bench. Which compass direction are you facing now?',
+        options: ['East', 'South', 'West', 'North'],
+        correct: 0,
+        explanation: 'Facing East → turn Right (facing South) → turn Left (returning to face East).'
+      },
+
+      // 7. READING THE ROOM
+      {
+        id: 'S1', domain: 'social_room', expectedSec: 18,
+        prompt: 'Midway through your explanation, a colleague glances twice at the wall clock, gathers their keys, and offers brief polite nods. What is the most attentive read of the moment?',
+        options: ['They want deeper background details', 'They are pressed for time; wrap up concisely and respectfully', 'They disagree with your point', 'They are not listening at all'],
+        correct: 1,
+        explanation: 'Checking the clock and gathering keys are clear non-verbal cues that someone needs to leave soon.'
+      },
+      {
+        id: 'S2', domain: 'social_room', expectedSec: 18,
+        prompt: 'A normally warm, talkative friend sits quietly through a gathering, avoids eye contact, and responds in single words. What response shows the strongest empathy?',
+        options: ['Tease them playfully in front of the group', 'Check in gently with them one-on-one later', 'Ask the whole room why they seem distant', 'Urge them to cheer up immediately'],
+        correct: 1,
+        explanation: 'A clear shift away from someone\'s usual energy suggests something is weighing on them; a private, gentle check-in respects their dignity.'
+      },
+      {
+        id: 'S3', domain: 'social_room', expectedSec: 18,
+        prompt: 'During a group discussion, two voices grow tense and begin talking over each other while quieter members withdraw. What intervention best restores calm and inclusion?',
+        options: ['Back the louder speaker to end the debate', 'Acknowledge both views calmly and invite everyone\'s input on a clear next step', 'Step out of the room silently', 'Let the argument run until someone gives in'],
+        correct: 1,
+        explanation: 'Neutral acknowledgment lowers heat and re-opens space for quieter voices to participate.'
+      },
+
+      // 8. MIND BEHAVIOR & SELF EMOTIONAL HANDLING
+      {
+        id: 'EM1', domain: 'emotional_mind', expectedSec: 18,
+        prompt: 'A stranger speaks sharply and steps ahead of you in a busy line, sparking immediate frustration. Which response reflects the strongest self-regulation?',
+        options: [
+          'Raise your voice to teach them manners',
+          'Pause for one calm breath, stay composed, and address it politely or let it go',
+          'Stay silent now while replaying anger for hours afterward',
+          'Step aggressively back in front of them'
+        ],
+        correct: 1,
+        explanation: 'A brief conscious pause keeps your composure intact so another person\'s impatience does not dictate your mood.'
+      },
+      {
+        id: 'EM2', domain: 'emotional_mind', expectedSec: 18,
+        prompt: 'You paid for an online workshop that proves unhelpful in the first 30 minutes. Continuing to watch solely because you already paid reflects which mental habit?',
+        options: [
+          'Disciplined budgeting',
+          'Letting an unrecoverable past cost dictate your present time',
+          'Strong commitment',
+          'Strategic patience'
+        ],
+        correct: 1,
+        explanation: 'That is the sunk-cost habit: the fee is already spent either way, so the wise choice is protecting your remaining time.'
+      },
+      {
+        id: 'EM3', domain: 'emotional_mind', expectedSec: 18,
+        prompt: 'You discover an error in your own work that slightly delays a shared project. Which response demonstrates the strongest emotional maturity?',
+        options: [
+          'Shift blame to unclear instructions',
+          'Take calm responsibility, propose a practical fix, and note the lesson',
+          'Conceal the error and hope it goes unnoticed',
+          'Withdraw from the team out of embarrassment'
+        ],
+        correct: 1,
+        explanation: 'Calm ownership builds trust quickly and turns an honest mistake into steady personal growth.'
+      },
+
+      // ==================== 6 HIGH-CEILING MASTERY QUESTIONS (UP TO 150 IQ) ====================
+      {
+        id: 'L4', domain: 'logic', tier: 'mastery', diffWeight: 1.65, expectedSec: 32,
+        prompt: 'Three sealed boxes—Red, Blue, and Green—hold one gold coin in total. Exactly ONE label is true: Red reads "The coin is here." Blue reads "The coin is not here." Green reads "The coin is not in Red." Which box holds the coin?',
+        options: ['Red box', 'Blue box', 'Green box', 'Cannot be determined'],
+        correct: 1,
+        explanation: 'Testing each box: if the coin is in Blue, Red is false, Blue is false, and only Green ("not in Red") is true—matching the exact "one true label" rule.'
+      },
+      {
+        id: 'P4', domain: 'patterns', tier: 'mastery', diffWeight: 1.65, expectedSec: 30,
+        visualOptions: true,
+        prompt: 'High-Ceiling Matrix: Study all three rows and columns. Which tile completes the bottom-right corner?',
+        visual: PATTERN_SVG_P4,
+        options: [
+          { label: 'Solid square', svg: makeMatrixCellSvg('square', 'solid', 72) },
+          { label: 'Hollow square', svg: makeMatrixCellSvg('square', 'hollow', 72) },
+          { label: 'Dot-center square', svg: makeMatrixCellSvg('square', 'dot', 72) },
+          { label: 'Solid triangle', svg: makeMatrixCellSvg('triangle', 'solid', 72) }
+        ],
+        correct: 0,
+        explanation: 'Each row and column contains one Circle, one Square, and one Triangle—and one Solid, one Dot-center, and one Hollow fill. Row 3 and Column 3 are both missing a Solid Square.'
+      },
+      {
+        id: 'IQ4', domain: 'true_iq', tier: 'mastery', diffWeight: 1.65, expectedSec: 22,
+        prompt: 'A patch of lily pads doubles in size every single day. If it takes 30 days for the patch to cover an entire pond, on which day was the pond half covered?',
+        options: ['Day 15', 'Day 28', 'Day 29', 'Day 25'],
+        correct: 2,
+        explanation: 'Because the patch doubles each day, it must have been half the pond on Day 29—one day before reaching full coverage on Day 30.'
+      },
+      {
+        id: 'M4', domain: 'memory', tier: 'mastery', diffWeight: 1.65, expectedSec: 26,
+        memorySeconds: 6,
+        memoryStimulus: `
+          <div class="text-center space-y-2">
+            <div class="text-xs font-semibold text-slate-500 uppercase">High-Ceiling Recall — Retain all 7 characters</div>
+            <div class="text-2xl sm:text-4xl font-extrabold tracking-[0.22em] text-indigo-700 font-mono bg-white px-5 py-4 rounded-xl border border-indigo-200 shadow-sm">4 B 9 K 2 R 7</div>
+          </div>
+        `,
+        prompt: 'Reading the 7-character sequence BACKWARD from the end: which two letters appear first, and what is the largest digit minus the smallest digit?',
+        options: ['R then K, difference 7', 'K then R, difference 7', 'R then K, difference 5', 'B then K, difference 7'],
+        correct: 0,
+        explanation: 'Backward from the end is 7-R-2-K-9-B-4, so the first two letters are R then K. Largest digit (9) minus smallest digit (2) equals 7.'
+      },
+      {
+        id: 'PS4', domain: 'problem_solving', tier: 'mastery', diffWeight: 1.65, expectedSec: 32,
+        prompt: 'You have 8 identical-looking coins, and 1 of them is slightly heavier than the rest. Using a simple two-pan balance scale, what is the MINIMUM number of weighings needed to guarantee finding the heavier coin?',
+        options: ['2 weighings', '3 weighings', '4 weighings', '7 weighings'],
+        correct: 0,
+        explanation: 'Weigh 3 vs. 3 (leaving 2 aside). If balanced, weigh the remaining 2 (1 vs. 1). If tipped, weigh 1 vs. 1 from the heavier group of 3—2 weighings always guarantee the answer.'
+      },
+      {
+        id: 'E4', domain: 'environment', tier: 'mastery', diffWeight: 1.65, expectedSec: 28,
+        prompt: 'A solid wooden cube is painted blue on all 6 outer faces, then sliced cleanly into 27 equal smaller cubes (3×3×3). How many of the smaller cubes have NO blue paint on any face?',
+        options: ['0 cubes', '1 cube', '3 cubes', '6 cubes'],
+        correct: 1,
+        explanation: 'Only the single hidden cube at the exact geometric center of the 3×3×3 block has zero painted faces (8 corners + 12 edges + 6 face-centers + 1 core = 27).'
+      }
+    ];
+
+    // ==================== STORAGE KEYS (RESEARCHER LOG) ====================
+    const STORAGE_KEY_RECORDS = 'cognislab_research_records_v1';
+    const STORAGE_KEY_PIN = 'cognislab_research_pin_v1';
+    const STORAGE_KEY_WEBHOOK = 'cognislab_research_webhook_v1';
+
+    function safeStorageGet(key, fallback) {
+      try {
+        const v = localStorage.getItem(key);
+        return v !== null ? v : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function safeStorageSet(key, val) {
+      try {
+        localStorage.setItem(key, val);
+      } catch (e) {}
+    }
+
+    function getResearchRecords() {
+      try {
+        return JSON.parse(safeStorageGet(STORAGE_KEY_RECORDS, '[]')) || [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveResearchRecord(profile, analytics) {
+      const records = getResearchRecords();
+      const entry = {
+        date: new Date().toISOString().slice(0, 16).replace('T', ' '),
+        name: profile.name,
+        age: profile.age,
+        country: profile.country,
+        gender: profile.gender,
+        education: profile.education,
+        iq: analytics.iq,
+        level: analytics.iqCat.label,
+        accuracy: analytics.accuracyPct,
+        avgSpeed: Number(analytics.avgTime.toFixed(1)),
+        strongest: analytics.strongestDomain,
+        weakest: analytics.weakestDomain
+      };
+      records.unshift(entry);
+      safeStorageSet(STORAGE_KEY_RECORDS, JSON.stringify(records));
+
+      const webhook = safeStorageGet(STORAGE_KEY_WEBHOOK, '').trim();
+      if (webhook && webhook.startsWith('https://')) {
+        try {
+          fetch(webhook, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify(entry)
+          }).catch(() => {});
+        } catch (e) {}
+      }
+    }
+
+    // ==================== APPLICATION STATE ====================
+    const state = {
+      profile: {
+        name: 'Participant',
+        age: 26,
+        country: 'India',
+        gender: 'Prefer not to say',
+        education: 'undergrad',
+        development: 'early_adult'
+      },
+      questions: [],
+      currentIndex: 0,
+      selectedOption: null,
+      changeCount: 0,
+      questionStartMs: 0,
+      memoryInterval: null,
+      responses: [],
+      isSampleReport: false,
+      auditFilter: 'all',
+      researchUnlocked: false,
+      lastPdfBlobUrl: null,
+      charts: { bell: null, radar: null, timing: null }
+    };
+
+    // ==================== HELPERS ====================
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('hidden'), 3400);
+    }
+
+    function getOptionText(opt) {
+      return typeof opt === 'string' ? opt : opt.label;
+    }
+
+    function getAgeSpeedFactor(age) {
+      const a = Number(age) || 26;
+      if (a <= 12) return 1.28;
+      if (a <= 17) return 1.12;
+      if (a <= 29) return 1.00;
+      if (a <= 49) return 1.08;
+      if (a <= 64) return 1.18;
+      return 1.30;
+    }
+
+    function getEducationFactor(edu) {
+      const map = { primary: 1.18, highschool: 1.08, undergrad: 1.00, postgrad: 0.96, doctorate: 0.94 };
+      return map[edu] || 1.00;
+    }
+
+    function getCalibratedExpected(baseSec, profile) {
+      return Math.round(baseSec * getAgeSpeedFactor(profile.age) * getEducationFactor(profile.education));
+    }
+
+    function classifyPace(timeSec, expectedSec) {
+      const ratio = timeSec / Math.max(expectedSec, 8);
+      if (ratio < 0.55) return { key: 'fast', label: 'Fast', badge: 'bg-sky-50 text-sky-700', color: '#0284c7' };
+      if (ratio <= 1.25) return { key: 'optimal', label: 'Optimal', badge: 'bg-emerald-50 text-emerald-700', color: '#059669' };
+      if (ratio <= 1.85) return { key: 'slow', label: 'Slow', badge: 'bg-amber-50 text-amber-700', color: '#d97706' };
+      return { key: 'stuck', label: 'Stuck', badge: 'bg-rose-50 text-rose-700', color: '#e11d48' };
+    }
+
+    function classifySkillTier(score) {
+      if (score >= 85) return { label: 'Strong Anchor', pill: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
+      if (score >= 68) return { label: 'Well Developed', pill: 'bg-blue-50 text-blue-700 border-blue-200' };
+      if (score >= 50) return { label: 'Steady', pill: 'bg-amber-50 text-amber-700 border-amber-200' };
+      return { label: 'Ready to Grow', pill: 'bg-rose-50 text-rose-700 border-rose-200' };
+    }
+
+    function classifyIQ(iq) {
+      if (iq >= 140) return {
+        label: 'Exceptional Synthesis Level',
+        shortNote: 'Rare high-ceiling mastery across abstract logic, memory, and calm reasoning.',
+        meaning: 'You solved both everyday and high-ceiling mastery puzzles with remarkable clarity and poise. Staying curious, humble, and emotionally grounded turns this rare analytical depth into lasting positive impact.'
+      };
+      if (iq >= 130) return {
+        label: 'Advanced Analytical Level',
+        shortNote: 'High abstract fluency paired with calm multi-step synthesis.',
+        meaning: 'You process unfamiliar rules and patterns with ease. Staying curious, listening deeply to others, and challenging your weaker skills will keep your mind balanced and sharp.'
+      };
+      if (iq >= 120) return {
+        label: 'Strong Analytical Level',
+        shortNote: 'Clear reasoning, nimble pattern recognition, and steady focus.',
+        meaning: 'You connect ideas cleanly and handle complex everyday choices comfortably. Continuing to nurture both your analytical and emotional habits builds lasting real-world wisdom.'
+      };
+      if (iq >= 110) return {
+        label: 'High Average Level',
+        shortNote: 'Dependable clarity across logic, memory, and real-world awareness.',
+        meaning: 'You bring a reliable, clear-headed mind to everyday situations. Targeted practice on your lowest-scoring skill will unlock noticeable gains in confidence and speed.'
+      };
+      if (iq >= 90) return {
+        label: 'Balanced Everyday Level',
+        shortNote: 'Grounded, practical thinking with healthy room to stretch higher.',
+        meaning: 'Your mind handles everyday life and decisions solidly. Like any muscle, focused 5-minute daily habits in memory, patterns, and calm reflection can noticeably lift your clarity.'
+      };
+      if (iq >= 80) return {
+        label: 'Developing Foundation Level',
+        shortNote: 'Best supported by calm, step-by-step habits and unhurried focus.',
+        meaning: 'Everyone builds cognitive habits at their own pace. Breaking tasks into small steps and practicing your top growth areas gently each week builds real momentum.'
+      };
+      return {
+        label: 'Early Growth Level',
+        shortNote: 'A fresh starting point with huge potential for steady improvement.',
+        meaning: 'Think of this score as a helpful starting map, never a ceiling. Simple daily memory games, calm reading, and visual puzzles will create meaningful progress over time.'
+      };
+    }
+
+    function switchView(viewName) {
+      ['setup', 'quiz', 'report', 'methodology', 'research'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewName);
+      });
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.classList.remove('bg-indigo-50', 'text-indigo-700');
+        btn.classList.add('text-slate-600', 'hover:bg-slate-100');
+      });
+      const activeNavId = viewName === 'quiz' ? 'nav-setup' : `nav-${viewName}`;
+      const activeBtn = document.getElementById(activeNavId);
+      if (activeBtn) {
+        activeBtn.classList.add('bg-indigo-50', 'text-indigo-700');
+        activeBtn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==================== QUIZ ENGINE (ALWAYS FULL 24 QUESTIONS, SILENT TIMING) ====================
+    function clearTimers() {
+      if (state.memoryInterval) { clearInterval(state.memoryInterval); state.memoryInterval = null; }
+    }
+
+    function startAssessment() {
+      clearTimers();
+      state.profile = {
+        name: document.getElementById('input-name').value.trim() || 'Participant',
+        age: Math.max(8, Math.min(95, parseInt(document.getElementById('input-age').value, 10) || 26)),
+        country: document.getElementById('input-country').value || 'India',
+        gender: document.getElementById('input-gender').value,
+        education: document.getElementById('input-education').value,
+        development: document.getElementById('input-development').value
+      };
+
+      state.questions = [...QUESTION_BANK];
+      state.currentIndex = 0;
+      state.responses = [];
+      state.isSampleReport = false;
+      document.getElementById('pdf-fallback-bar').classList.add('hidden');
+
+      switchView('quiz');
+      renderCurrentQuestion();
+    }
+
+    function renderCurrentQuestion() {
+      clearTimers();
+      const q = state.questions[state.currentIndex];
+      const domain = DOMAINS[q.domain];
+
+      state.selectedOption = null;
+      state.changeCount = 0;
+
+      const badge = document.getElementById('q-domain-badge');
+      badge.textContent = domain.name;
+      badge.className = `px-3 py-1 rounded-full text-xs font-bold ${domain.badge}`;
+      document.getElementById('q-counter').textContent = `Question ${state.currentIndex + 1} of ${state.questions.length}`;
+      const pct = Math.round(((state.currentIndex) / state.questions.length) * 100);
+      document.getElementById('q-progress-bar').style.width = `${Math.max(4, pct)}%`;
+
+      const confirmBtn = document.getElementById('btn-confirm-answer');
+      confirmBtn.disabled = true;
+      document.getElementById('btn-confirm-label').textContent =
+        state.currentIndex === state.questions.length - 1 ? 'Finish & View My Report' : 'Confirm & Next';
+
+      const memWrap = document.getElementById('memory-stimulus-wrap');
+      const bodyWrap = document.getElementById('question-body-wrap');
+
+      if (q.memoryStimulus) {
+        memWrap.classList.remove('hidden');
+        bodyWrap.classList.add('hidden');
+        document.getElementById('memory-stimulus-content').innerHTML = q.memoryStimulus;
+        const totalMs = (q.memorySeconds || 6) * 1000;
+        const start = performance.now();
+        document.getElementById('memory-countdown-bar').style.width = '100%';
+
+        state.memoryInterval = setInterval(() => {
+          const elapsed = performance.now() - start;
+          const rem = Math.max(0, totalMs - elapsed);
+          document.getElementById('memory-countdown-bar').style.width = `${(rem / totalMs) * 100}%`;
+          if (rem <= 0) revealQuestionBody(q);
+        }, 100);
+      } else {
+        revealQuestionBody(q);
+      }
+    }
+
+    function revealQuestionBody(q) {
+      clearTimers();
+      document.getElementById('memory-stimulus-wrap').classList.add('hidden');
+      document.getElementById('question-body-wrap').classList.remove('hidden');
+
+      document.getElementById('q-prompt').textContent = q.prompt;
+      const visualEl = document.getElementById('q-visual');
+      if (q.visual) {
+        visualEl.innerHTML = q.visual;
+        visualEl.classList.remove('hidden');
+      } else {
+        visualEl.innerHTML = '';
+        visualEl.classList.add('hidden');
+      }
+
+      const optionsEl = document.getElementById('q-options');
+      const letters = ['A', 'B', 'C', 'D'];
+
+      if (q.visualOptions) {
+        optionsEl.className = 'grid grid-cols-2 sm:grid-cols-4 gap-3';
+        optionsEl.innerHTML = q.options.map((opt, idx) => `
+          <button type="button" data-idx="${idx}" aria-label="Option ${letters[idx]}: ${opt.label}" class="option-btn p-4 rounded-xl border border-slate-200 bg-white flex flex-col items-center justify-center gap-2.5">
+            <span class="w-6 h-6 rounded-md bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center">${letters[idx]}</span>
+            ${opt.svg}
+          </button>
+        `).join('');
+      } else {
+        optionsEl.className = 'grid grid-cols-1 gap-3';
+        optionsEl.innerHTML = q.options.map((opt, idx) => `
+          <button type="button" data-idx="${idx}" class="option-btn w-full text-left p-3.5 sm:p-4 rounded-xl border border-slate-200 bg-white flex items-center gap-3">
+            <span class="w-6 h-6 rounded-md bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0">${letters[idx]}</span>
+            <span class="text-sm sm:text-base font-medium text-slate-800 leading-snug">${getOptionText(opt)}</span>
+          </button>
+        `).join('');
+      }
+
+      optionsEl.querySelectorAll('.option-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = parseInt(btn.dataset.idx, 10);
+          if (state.selectedOption !== null && state.selectedOption !== idx) {
+            state.changeCount += 1;
+          }
+          state.selectedOption = idx;
+          optionsEl.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          document.getElementById('btn-confirm-answer').disabled = false;
+        });
+      });
+
+      state.questionStartMs = performance.now();
+    }
+
+    function confirmAnswer() {
+      if (state.selectedOption === null) return;
+      clearTimers();
+      const q = state.questions[state.currentIndex];
+      const expectedSec = getCalibratedExpected(q.expectedSec, state.profile);
+      const timeSec = Math.max(0.8, Number(((performance.now() - state.questionStartMs) / 1000).toFixed(1)));
+      const isCorrect = state.selectedOption === q.correct;
+      const pace = classifyPace(timeSec, expectedSec);
+
+      state.responses.push({
+        id: q.id,
+        domain: q.domain,
+        prompt: q.prompt,
+        selected: state.selectedOption,
+        correct: q.correct,
+        selectedText: getOptionText(q.options[state.selectedOption]),
+        correctText: getOptionText(q.options[q.correct]),
+        isCorrect,
+        timeSec,
+        expectedSec,
+        pace: pace.key,
+        paceLabel: pace.label,
+        paceBadge: pace.badge,
+        paceColor: pace.color,
+        tier: q.tier || 'core',
+        diffWeight: q.diffWeight || 1.15,
+        changes: state.changeCount,
+        explanation: q.explanation
+      });
+
+      if (state.currentIndex < state.questions.length - 1) {
+        state.currentIndex += 1;
+        renderCurrentQuestion();
+      } else {
+        const analytics = computeAnalytics();
+        saveResearchRecord(state.profile, analytics);
+        document.getElementById('nav-report').classList.remove('hidden');
+        renderReport();
+        switchView('report');
+        showToast('Your personal IQ & Mind Report is ready!');
+      }
+    }
+
+    // ==================== INDIVIDUAL HUMAN-FIRST ANALYTICS ENGINE ====================
+    function computeAnalytics() {
+      const res = state.responses;
+      const total = Math.max(1, res.length);
+      const correctCount = res.filter(r => r.isCorrect).length;
+      const accuracyPct = Math.round((correctCount / total) * 100);
+      const totalTime = res.reduce((s, r) => s + r.timeSec, 0);
+      const avgTime = totalTime / total;
+      const analysisRate = totalTime > 0 ? (total / (totalTime / 60)) : 0;
+
+      const domainScores = {};
+      Object.keys(DOMAINS).forEach(key => {
+        const items = res.filter(r => r.domain === key);
+        if (!items.length) {
+          domainScores[key] = { score: 0, acc: 0, avgSec: 0, avgRatio: 1, stuck: 0 };
+          return;
+        }
+        const totalW = items.reduce((sum, i) => sum + (i.diffWeight || 1.15), 0);
+        const accW = items.reduce((sum, i) => sum + (i.isCorrect ? (i.diffWeight || 1.15) : 0), 0) / Math.max(0.01, totalW);
+        const acc = items.filter(i => i.isCorrect).length / items.length;
+        const effSum = items.reduce((accEff, i) => {
+          const w = i.diffWeight || 1.15;
+          if (!i.isCorrect) return accEff + 0.12 * w;
+          if (i.pace === 'fast') return accEff + 1.04 * w;
+          if (i.pace === 'optimal') return accEff + 1.00 * w;
+          if (i.pace === 'slow') return accEff + 0.84 * w;
+          return accEff + 0.70 * w;
+        }, 0);
+        const eff = Math.min(1, effSum / Math.max(0.01, totalW));
+        const score = Math.round(Math.min(100, (accW * 0.78 + eff * 0.22) * 100));
+        const avgRatio = items.reduce((s, i) => s + (i.timeSec / Math.max(i.expectedSec, 8)), 0) / items.length;
+        domainScores[key] = {
+          score,
+          acc: Math.round(acc * 100),
+          avgSec: Number((items.reduce((s, i) => s + i.timeSec, 0) / items.length).toFixed(1)),
+          avgRatio: Number(avgRatio.toFixed(2)),
+          stuck: items.filter(i => i.pace === 'stuck' || i.pace === 'slow').length
+        };
+      });
+
+      const sortedByScore = Object.entries(domainScores).sort((a, b) => b[1].score - a[1].score);
+      const strongestKey = sortedByScore[0][0];
+      const weakestKey = sortedByScore[sortedByScore.length - 1][0];
+      const strongestDomain = DOMAINS[strongestKey].name;
+      const weakestDomain = DOMAINS[weakestKey].name;
+
+      const sortedBySpeed = Object.entries(domainScores).sort((a, b) => a[1].avgRatio - b[1].avgRatio);
+      const fastestDomain = DOMAINS[sortedBySpeed[0][0]].name;
+      const slowestDomain = DOMAINS[sortedBySpeed[sortedBySpeed.length - 1][0]].name;
+
+      const efficiencyPct = Math.round(
+        (res.reduce((sum, r) => {
+          if (!r.isCorrect) return sum + 0.15;
+          if (r.pace === 'fast' || r.pace === 'optimal') return sum + 1;
+          if (r.pace === 'slow') return sum + 0.8;
+          return sum + 0.65;
+        }, 0) / total) * 100
+      );
+
+      let weightedComposite = 0;
+      Object.entries(DOMAINS).forEach(([k, d]) => {
+        weightedComposite += (domainScores[k].score || 0) * d.weight;
+      });
+
+      // High-Ceiling Mastery performance (6 Mastery items unlock the 140-150 ceiling)
+      const masteryItems = res.filter(r => r.tier === 'mastery');
+      const masteryCorrect = masteryItems.filter(r => r.isCorrect).length;
+      const masteryTotal = masteryItems.length;
+      const masteryRate = masteryTotal > 0 ? masteryCorrect / masteryTotal : 0;
+      const masteryFluency = masteryTotal > 0
+        ? masteryItems.reduce((sum, r) => sum + (r.isCorrect ? (r.pace === 'fast' || r.pace === 'optimal' ? 1 : 0.75) : 0), 0) / masteryTotal
+        : 0;
+      const baseIq = 72 + (weightedComposite / 100) * 68;
+      const masteryCeilingBonus = masteryRate >= 0.5 ? Math.round(masteryFluency * 10) : 0;
+      const iq = Math.round(Math.max(72, Math.min(150, baseIq + masteryCeilingBonus)));
+      const iqCat = classifyIQ(iq);
+
+      const fastCount = res.filter(r => r.pace === 'fast').length;
+      const optimalCount = res.filter(r => r.pace === 'optimal').length;
+      const slowCount = res.filter(r => r.pace === 'slow').length;
+      const stuckCount = res.filter(r => r.pace === 'stuck').length;
+      const fastWrong = res.filter(r => r.pace === 'fast' && !r.isCorrect);
+      const totalChanges = res.reduce((s, r) => s + r.changes, 0);
+
+      const analyticalAvg = (domainScores.logic.score + domainScores.patterns.score + domainScores.true_iq.score) / 3;
+      const humanAvg = (domainScores.environment.score + domainScores.social_room.score + domainScores.emotional_mind.score) / 3;
+
+      let personality = { tag: 'Grounded All-Rounder', desc: '' };
+      if (analyticalAvg >= 78 && humanAvg >= 78) {
+        personality = {
+          tag: 'Balanced Thinker & People Reader',
+          desc: `You bring both clarity of thought and genuine emotional steadiness. You handle structured puzzles calmly while staying tuned in to how people feel—a grounded combination that serves you well in both personal life and teamwork.`
+        };
+      } else if (analyticalAvg >= humanAvg + 10) {
+        personality = {
+          tag: fastCount >= optimalCount ? 'Quick-Minded Builder' : 'Thoughtful Analyst',
+          desc: `Your mind naturally enjoys structure, clean logic, and spotting patterns—shining brightest in ${strongestDomain}. Pairing this clear thinking with a little extra attention to quiet social cues will make your everyday communication even stronger.`
+        };
+      } else if (humanAvg >= analyticalAvg + 10) {
+        personality = {
+          tag: 'Warm & Observant Connector',
+          desc: `You read emotional nuance, moods, and your physical surroundings with natural ease, led by ${strongestDomain}. You bring steadiness to the people around you—and adding short visual or logic puzzles will stretch your analytical agility too.`
+        };
+      } else {
+        personality = {
+          tag: 'Balanced Everyday Thinker',
+          desc: `Your abilities are well-rounded across logic, memory, emotional calm, and real-world awareness, with a natural anchor in ${strongestDomain}. Gentle, regular practice in ${weakestDomain} will lift your whole profile smoothly.`
+        };
+      }
+
+      let analysisMethod = { tag: 'Calm & Steady', desc: '' };
+      if (fastWrong.length >= 2) {
+        analysisMethod = {
+          tag: 'Quick Instinct (Pause to Verify)',
+          desc: `You trust your first impression quickly (${fastCount} fast replies, averaging ${avgTime.toFixed(1)}s each). That gives you real agility in ${fastestDomain}, though ${fastWrong.length} quick answer(s) missed a small detail. Giving yourself a calm 3-second check before confirming will lift your accuracy right away.`
+        };
+      } else if (totalChanges >= 3 || slowCount + stuckCount >= Math.ceil(total * 0.35)) {
+        analysisMethod = {
+          tag: 'Careful Double-Checker',
+          desc: `You value certainty over speed (${totalChanges} second-look revision(s) and ${slowCount + stuckCount} slower items, mostly in ${slowestDomain}). That care helps you avoid hasty mistakes—splitting multi-step questions into one clear rule at a time will make them feel lighter.`
+        };
+      } else if (fastCount >= Math.ceil(total * 0.38) && accuracyPct >= 75) {
+        analysisMethod = {
+          tag: 'Clear & Effortless Flow',
+          desc: `You grasp the heart of a question smoothly without rushing (${accuracyPct}% right at ${analysisRate.toFixed(1)} questions/min). Your mind organizes details cleanly, especially in ${fastestDomain}.`
+        };
+      } else {
+        analysisMethod = {
+          tag: 'Balanced Step-by-Step Thinker',
+          desc: `You keep a natural, unhurried rhythm—reading the full picture before choosing (${optimalCount} optimal-pace answers, averaging ${avgTime.toFixed(1)}s per question). You stay calm and rarely overthink.`
+        };
+      }
+
+      const firstName = (state.profile.name || 'Friend').split(' ')[0];
+      const humanLetter = `${firstName}, thank you for taking the time to reflect with us today. What stands out most across your 30 answers is how naturally you leaned into ${strongestDomain} while moving most comfortably through ${fastestDomain}. Your current IQ score of ${iq} places you at the ${iqCat.label}, and your scores in Mind & Emotional Control (${domainScores.emotional_mind.score}/100) and Reading the Room (${domainScores.social_room.score}/100) show how thoughtfully you carry your mind into everyday human moments. Remember that intelligence is never a contest against anyone else—it is simply a set of living skills you can keep nurturing. Focusing gently on ${weakestDomain} over the next few weeks is your clearest next step.`;
+
+      return {
+        total, correctCount, accuracyPct, totalTime, avgTime, analysisRate, efficiencyPct,
+        domainScores, strongestKey, weakestKey, strongestDomain, weakestDomain, fastestDomain, slowestDomain,
+        iq, iqCat, masteryCorrect, masteryTotal, fastCount, optimalCount, slowCount, stuckCount,
+        fastWrong, totalChanges, personality, analysisMethod, humanLetter
+      };
+    }
+
+    function makeDomainNarrative(key, score, avgSec) {
+      const d = DOMAINS[key];
+      let personal = '';
+      if (score >= 85) {
+        personal = `You scored ${score}/100 (avg ${avgSec}s)—a true personal anchor. Keep enjoying puzzles and real-world challenges in this area to stay sharp and curious.`;
+      } else if (score >= 68) {
+        personal = `You scored ${score}/100 (avg ${avgSec}s)—well developed and dependable. A few minutes of playful practice each week will make this skill feel even more effortless.`;
+      } else if (score >= 50) {
+        personal = `You scored ${score}/100 (avg ${avgSec}s)—a steady foundation. Strengthening this area is one of the most rewarding ways to feel clearer and more confident day to day.`;
+      } else {
+        personal = `You scored ${score}/100 (avg ${avgSec}s)—a great area to nurture next. Small, calm daily habits here often create a noticeable boost across focus and everyday clarity.`;
+      }
+      return { intro: d.whatItDoes, personal };
+    }
+
+    function makeRingSvg(score, color) {
+      const r = 26;
+      const c = 2 * Math.PI * r;
+      const offset = c * (1 - score / 100);
+      return `
+        <svg width="68" height="68" viewBox="0 0 68 68" class="shrink-0">
+          <circle cx="34" cy="34" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="6"/>
+          <circle cx="34" cy="34" r="${r}" fill="none" stroke="${color}" stroke-width="6"
+            stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}"
+            stroke-linecap="round" transform="rotate(-90 34 34)"/>
+          <text x="34" y="34" text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="800" fill="#0f172a">${score}</text>
+          <text x="34" y="48" text-anchor="middle" font-size="8.5" font-weight="600" fill="#64748b">/100</text>
+        </svg>
+      `;
+    }
+
+    function renderReport() {
+      const a = computeAnalytics();
+      const eduLabels = { primary: 'Primary/Middle', highschool: 'High School', undergrad: 'Undergraduate', postgrad: 'Postgraduate', doctorate: 'Doctorate' };
+
+      document.getElementById('report-badge-mode').textContent = state.isSampleReport ? 'Sample Preview Report' : 'Personal IQ & Mind Report';
+      document.getElementById('report-participant-meta').textContent =
+        `${state.profile.name} · Age ${state.profile.age} · ${state.profile.country} · ${eduLabels[state.profile.education] || state.profile.education}`;
+
+      // Individual Growth Hero Cards (No percentile / no ego comparison!)
+      document.getElementById('rep-iq-category').textContent = a.iqCat.label;
+      document.getElementById('rep-iq-level-card').textContent = a.iqCat.label;
+      document.getElementById('rep-level-desc').textContent = a.iqCat.shortNote;
+
+      document.getElementById('rep-iq-score').textContent = a.iq;
+      document.getElementById('rep-iq-band').textContent = 'A personal snapshot of your current reasoning & behavioral flow—not a fixed label.';
+
+      document.getElementById('rep-growth-focus').textContent = a.weakestDomain;
+      document.getElementById('rep-growth-desc').textContent = `Your highest-leverage skill to strengthen next (currently ${a.domainScores[a.weakestKey].score}/100).`;
+
+      document.getElementById('rep-what-it-means').textContent =
+        `Your score of ${a.iq} places you at the ${a.iqCat.label}. ${a.iqCat.meaning}`;
+
+      document.getElementById('rep-accuracy').textContent = `${a.accuracyPct}%`;
+      document.getElementById('rep-correct-ratio').textContent = `${a.correctCount} / ${a.total} right`;
+      document.getElementById('rep-avg-time').textContent = `${a.avgTime.toFixed(1)}s`;
+      document.getElementById('rep-efficiency-idx').textContent = `flow ${a.efficiencyPct}%`;
+      document.getElementById('rep-rate').textContent = `${a.masteryCorrect}/${a.masteryTotal}`;
+      document.getElementById('rep-mastery-sub').textContent = `${a.analysisRate.toFixed(1)} q/min · ceiling`;
+      document.getElementById('rep-stuck-count').textContent = a.stuckCount;
+      document.getElementById('rep-pace-summary').textContent = `${a.fastCount} fast · ${a.optimalCount} opt · ${a.slowCount} slow`;
+
+      document.getElementById('rep-human-letter').textContent = a.humanLetter;
+
+      document.getElementById('rep-blueprint-grid').innerHTML = Object.keys(DOMAINS).map(key => {
+        const d = DOMAINS[key];
+        const ds = a.domainScores[key];
+        const tier = classifySkillTier(ds.score);
+        const narr = makeDomainNarrative(key, ds.score, ds.avgSec);
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex items-start gap-4 print-break">
+            <div class="flex flex-col items-center gap-2 shrink-0">
+              ${makeRingSvg(ds.score, d.color)}
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${tier.pill}">${tier.label}</span>
+            </div>
+            <div class="space-y-2 min-w-0">
+              <h4 class="font-extrabold text-slate-900 text-base">${d.name}</h4>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${narr.intro}</p>
+              <p class="text-xs sm:text-sm font-medium text-slate-800 leading-relaxed">${narr.personal}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('rep-personality-tag').textContent = a.personality.tag;
+      document.getElementById('rep-personality-desc').textContent = a.personality.desc;
+      document.getElementById('rep-analysis-tag').textContent = a.analysisMethod.tag;
+      document.getElementById('rep-analysis-desc').textContent = a.analysisMethod.desc;
+
+      const bottlenecksEl = document.getElementById('rep-bottlenecks');
+      const stuckItems = state.responses.filter(r => r.pace === 'stuck' || r.pace === 'slow');
+      if (!stuckItems.length && !a.fastWrong.length) {
+        bottlenecksEl.innerHTML = `<div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm font-medium">You stayed in a smooth, relaxed rhythm across all ${a.total} questions with no major slowdowns or rushed misses.</div>`;
+      } else {
+        let html = '';
+        stuckItems.forEach(item => {
+          html += `
+            <div class="p-3.5 rounded-xl border ${item.pace === 'stuck' ? 'bg-rose-50/70 border-rose-200' : 'bg-amber-50/70 border-amber-200'}">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-slate-900 text-xs sm:text-sm">${item.id} · ${DOMAINS[item.domain].name}</span>
+                <span class="text-xs font-extrabold tabular-nums ${item.pace === 'stuck' ? 'text-rose-700' : 'text-amber-700'}">${item.timeSec}s (target ${item.expectedSec}s) · ${item.paceLabel}</span>
+              </div>
+              <p class="text-xs text-slate-700 mt-1">${item.isCorrect ? 'You took extra time and solved it cleanly—light practice here will make it feel quicker.' : 'This question slowed you down and tripped you up—review the clear logic below.'}</p>
+            </div>
+          `;
+        });
+        a.fastWrong.forEach(item => {
+          html += `
+            <div class="p-3.5 rounded-xl border bg-sky-50/70 border-sky-200">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-slate-900 text-xs sm:text-sm">${item.id} · ${DOMAINS[item.domain].name} (Quick Miss)</span>
+                <span class="text-xs font-extrabold tabular-nums text-sky-700">${item.timeSec}s (Fast)</span>
+              </div>
+              <p class="text-xs text-slate-700 mt-1">Answered quickly and missed a small detail—a calm 3-second check catches this easily.</p>
+            </div>
+          `;
+        });
+        bottlenecksEl.innerHTML = html;
+      }
+
+      const rankedDomains = Object.entries(a.domainScores).sort((x, y) => x[1].score - y[1].score).slice(0, 3);
+      document.getElementById('rep-improvements').innerHTML = rankedDomains.map(([k, val], idx) => `
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span class="font-extrabold text-slate-900 text-sm">${idx + 1}. ${DOMAINS[k].name}</span>
+            <span class="text-xs font-extrabold tabular-nums px-2.5 py-0.5 rounded-full ${val.score < 60 ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700'}">${val.score}/100</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${DOMAINS[k].drill}</p>
+        </div>
+      `).join('');
+
+      renderCharts(a);
+      renderAuditTable();
+    }
+
+    // ==================== 3 CHARTS: BELL CURVE + RADAR + TIMING ====================
+    function renderCharts(a) {
+      if (state.charts.bell) state.charts.bell.destroy();
+      if (state.charts.radar) state.charts.radar.destroy();
+      if (state.charts.timing) state.charts.timing.destroy();
+
+      const bellXs = [];
+      const bellYs = [];
+      for (let x = 55; x <= 155; x += 1) {
+        bellXs.push(x);
+        const z = (x - 100) / 15;
+        bellYs.push(Number((Math.exp(-0.5 * z * z) * 100).toFixed(2)));
+      }
+      const userIqClamped = Math.max(58, Math.min(152, a.iq));
+      const userIdx = bellXs.indexOf(userIqClamped);
+
+      const iqMarkerPlugin = {
+        id: 'iqMarkerPlugin',
+        afterDatasetsDraw(chart) {
+          const { ctx, chartArea: { top, bottom }, scales: { x } } = chart;
+          const xPos = x.getPixelForValue(userIdx);
+          ctx.save();
+          ctx.beginPath();
+          ctx.setLineDash([5, 4]);
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#1e293b';
+          ctx.moveTo(xPos, top + 16);
+          ctx.lineTo(xPos, bottom);
+          ctx.stroke();
+
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#0f172a';
+          ctx.font = '700 12px Inter, sans-serif';
+          ctx.textAlign = xPos > chart.width - 90 ? 'right' : 'center';
+          ctx.fillText(`Your IQ: ${a.iq}`, xPos, top + 10);
+          ctx.restore();
+        }
+      };
+
+      const bellCtx = document.getElementById('chart-bell').getContext('2d');
+      const bellGrad = bellCtx.createLinearGradient(0, 0, 0, 260);
+      bellGrad.addColorStop(0, 'rgba(37, 99, 235, 0.28)');
+      bellGrad.addColorStop(1, 'rgba(37, 99, 235, 0.02)');
+
+      state.charts.bell = new Chart(bellCtx, {
+        type: 'line',
+        data: {
+          labels: bellXs,
+          datasets: [{
+            label: 'Reference Distribution',
+            data: bellYs,
+            borderColor: '#2563eb',
+            backgroundColor: bellGrad,
+            borderWidth: 2.5,
+            fill: true,
+            pointRadius: 0,
+            tension: 0.4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 250 },
+          layout: { padding: { top: 20 } },
+          scales: {
+            y: {
+              min: 0, max: 105,
+              ticks: { display: false },
+              grid: { color: '#f1f5f9' }
+            },
+            x: {
+              ticks: {
+                autoSkip: false,
+                callback: function(val, idx) {
+                  const num = bellXs[idx];
+                  return (num === 75 || num === 100 || num === 125 || num === 150) ? num : '';
+                },
+                font: { size: 11, weight: '600' },
+                color: '#475569'
+              },
+              grid: { color: (ctx) => {
+                const num = bellXs[ctx.index];
+                return (num === 75 || num === 100 || num === 125 || num === 150) ? '#e2e8f0' : 'transparent';
+              }}
+            }
+          },
+          plugins: { legend: { display: false }, tooltip: { enabled: false } }
+        },
+        plugins: [iqMarkerPlugin]
+      });
+
+      const domainKeys = Object.keys(DOMAINS);
+      const radarCtx = document.getElementById('chart-radar').getContext('2d');
+      state.charts.radar = new Chart(radarCtx, {
+        type: 'radar',
+        data: {
+          labels: domainKeys.map(k => DOMAINS[k].short),
+          datasets: [{
+            label: 'Your Score',
+            data: domainKeys.map(k => a.domainScores[k].score),
+            backgroundColor: 'rgba(79, 70, 229, 0.2)',
+            borderColor: '#4f46e5',
+            pointBackgroundColor: domainKeys.map(k => DOMAINS[k].color),
+            pointBorderColor: '#ffffff',
+            pointRadius: 4.5,
+            borderWidth: 2.5
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 250 },
+          scales: {
+            r: {
+              min: 0, max: 100,
+              ticks: { stepSize: 25, backdropColor: 'transparent', font: { size: 10 } },
+              pointLabels: { font: { size: 11, weight: '700' }, color: '#334155' },
+              grid: { color: '#e2e8f0' }
+            }
+          },
+          plugins: { legend: { display: false } }
+        }
+      });
+
+      const timingCtx = document.getElementById('chart-timing').getContext('2d');
+      state.charts.timing = new Chart(timingCtx, {
+        type: 'bar',
+        data: {
+          labels: state.responses.map(r => `${r.id}${r.isCorrect ? '✓' : '✗'}`),
+          datasets: [
+            {
+              label: 'Your Time (s)',
+              data: state.responses.map(r => r.timeSec),
+              backgroundColor: state.responses.map(r => r.paceColor),
+              borderRadius: 4
+            },
+            {
+              label: 'Calm Target (s)',
+              type: 'line',
+              data: state.responses.map(r => r.expectedSec),
+              borderColor: '#0f172a',
+              borderDash: [4, 4],
+              borderWidth: 1.5,
+              pointRadius: 1.5,
+              fill: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 250 },
+          scales: {
+            y: { beginAtZero: true, title: { display: true, text: 'Seconds', font: { size: 11 } }, grid: { color: '#f1f5f9' } },
+            x: { ticks: { font: { size: 9 } }, grid: { display: false } }
+          },
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } }
+        }
+      });
+    }
+
+    function renderAuditTable() {
+      const tbody = document.getElementById('rep-audit-tbody');
+      const filtered = state.responses.filter(r => {
+        if (state.auditFilter === 'stuck') return r.pace === 'stuck' || r.pace === 'slow';
+        if (state.auditFilter === 'wrong') return !r.isCorrect;
+        if (state.auditFilter === 'fast') return r.pace === 'fast';
+        return true;
+      });
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400 text-xs">No questions match this filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(r => `
+        <tr class="hover:bg-slate-50/70">
+          <td class="py-3 pr-3 font-bold text-slate-800 whitespace-nowrap">${r.id}</td>
+          <td class="py-3 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${DOMAINS[r.domain].badge}">${DOMAINS[r.domain].short}</span></td>
+          <td class="py-3 px-3 tabular-nums whitespace-nowrap font-semibold text-slate-700">${r.timeSec}s <span class="text-[11px] text-slate-400">/ ${r.expectedSec}s</span></td>
+          <td class="py-3 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${r.paceBadge}">${r.paceLabel}</span></td>
+          <td class="py-3 px-3 whitespace-nowrap font-bold ${r.isCorrect ? 'text-emerald-600' : 'text-rose-600'}">${r.isCorrect ? 'Correct' : 'Missed'}</td>
+          <td class="py-3 pl-3 text-xs sm:text-sm text-slate-600 leading-relaxed min-w-[220px]">
+            <div class="font-semibold text-slate-900 mb-0.5">${r.isCorrect ? r.correctText : `Picked: ${r.selectedText} → Correct: ${r.correctText}`}</div>
+            <div>${r.explanation}</div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // ==================== POLISHED HUMAN-FIRST 3-PAGE PDF GENERATOR (ZERO EGO RANKING) ====================
+    function buildPDFDocument() {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+      const a = computeAnalytics();
+      const pageW = doc.internal.pageSize.getWidth();
+      const pageH = doc.internal.pageSize.getHeight();
+      const margin = 36;
+      const contentW = pageW - margin * 2;
+      const colGap = 14;
+      const colW = (contentW - colGap) / 2;
+      let y = 0;
+
+      function ensureSpace(needed) {
+        if (y + needed > pageH - 42) {
+          doc.addPage();
+          y = 42;
+        }
+      }
+
+      // ---- PAGE 1: WARM HEADER + BELL CURVE + 3 INDIVIDUAL GROWTH CARDS + PERSONAL NOTE ----
+      doc.setFillColor(30, 27, 75);
+      doc.rect(0, 0, pageW, 96, 'F');
+      doc.setFillColor(37, 99, 235);
+      doc.rect(0, 92, pageW, 5, 'F');
+
+      doc.setTextColor(147, 197, 253);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10);
+      doc.text('COGNISLAB  •  PERSONAL IQ, MIND & BEHAVIOR BLUEPRINT', margin, 28);
+
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(22);
+      doc.text(`${state.profile.name}'s Personal Mind Report`, margin, 56);
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10.5);
+      doc.setTextColor(226, 232, 240);
+      const dateStr = new Date().toLocaleDateString();
+      doc.text(`Age: ${state.profile.age}   |   Country: ${state.profile.country}   |   Gender: ${state.profile.gender}   |   Date: ${dateStr}`, margin, 78);
+
+      y = 114;
+
+      // Bell Curve
+      try {
+        const bellCanvas = document.getElementById('chart-bell');
+        if (bellCanvas) {
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(13.5);
+          doc.setTextColor(15, 23, 42);
+          doc.text('Your IQ Level & Cognitive Curve', margin, y);
+          y += 10;
+          doc.addImage(bellCanvas.toDataURL('image/png', 1.0), 'PNG', margin, y, contentW, 170);
+          y += 182;
+        }
+      } catch (e) {}
+
+      // 3 Side-by-Side Individual Growth Cards (NO percentile / NO comparison!)
+      const card3W = (contentW - 20) / 3;
+      const cards3 = [
+        { bg: [238, 242, 255], border: [199, 210, 254], title: 'Your IQ Level', val: a.iqCat.label, valSize: 13.5, valColor: [67, 56, 202], sub: a.iqCat.shortNote },
+        { bg: [239, 246, 255], border: [147, 197, 253], title: 'Your IQ Score', val: `${a.iq}`, valSize: 28, valColor: [29, 78, 216], sub: 'A personal snapshot to reflect on and grow from.' },
+        { bg: [236, 253, 245], border: [167, 243, 208], title: 'Best Area to Grow', val: a.weakestDomain, valSize: 13.5, valColor: [4, 120, 87], sub: `Highest-impact skill to nurture next (${a.domainScores[a.weakestKey].score}/100).` }
+      ];
+      cards3.forEach((c, idx) => {
+        const cx = margin + idx * (card3W + 10);
+        doc.setFillColor(...c.bg);
+        doc.setDrawColor(...c.border);
+        doc.setLineWidth(1.2);
+        doc.roundedRect(cx, y, card3W, 96, 8, 8, 'FD');
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(10);
+        doc.setTextColor(51, 65, 85);
+        doc.text(c.title, cx + 11, y + 20);
+
+        doc.setFontSize(c.valSize);
+        doc.setTextColor(...c.valColor);
+        const valLines = doc.splitTextToSize(c.val, card3W - 20);
+        doc.text(valLines, cx + 11, c.valSize > 20 ? y + 52 : y + 40);
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(9);
+        doc.setTextColor(71, 85, 105);
+        doc.text(doc.splitTextToSize(c.sub, card3W - 20), cx + 11, y + 68);
+      });
+      y += 110;
+
+      // Personal Human Note Box
+      const noteLines = doc.splitTextToSize(a.humanLetter, contentW - 24);
+      const noteH = 42 + noteLines.length * 14.5;
+      ensureSpace(noteH + 10);
+      doc.setFillColor(255, 251, 235);
+      doc.setDrawColor(253, 230, 138);
+      doc.roundedRect(margin, y, contentW, noteH, 8, 8, 'FD');
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(12.5);
+      doc.setTextColor(146, 64, 14);
+      doc.text('A Personal Note on Your Unique Mind', margin + 12, y + 23);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10.5);
+      doc.setTextColor(51, 65, 85);
+      doc.text(noteLines, margin + 12, y + 42);
+
+      // ---- PAGE 2: COLORFUL SIDE-BY-SIDE 2-COLUMN 8-SKILL BLUEPRINT ----
+      doc.addPage();
+      y = 44;
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(16);
+      doc.setTextColor(15, 23, 42);
+      doc.text('Your 8-Skill Cognitive & Behavioral Blueprint', margin, y);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10.5);
+      doc.setTextColor(100, 116, 139);
+      doc.text('How each skill shows up in daily life and gentle ways to keep growing.', margin, y + 16);
+      y += 32;
+
+      const domainKeys = Object.keys(DOMAINS);
+      for (let i = 0; i < domainKeys.length; i += 2) {
+        const pair = [domainKeys[i], domainKeys[i + 1]].filter(Boolean);
+        const prepared = pair.map(k => {
+          const d = DOMAINS[k];
+          const ds = a.domainScores[k];
+          const tier = classifySkillTier(ds.score);
+          const narr = makeDomainNarrative(k, ds.score, ds.avgSec);
+          const lines = doc.splitTextToSize(`${narr.intro} ${narr.personal}`, colW - 22);
+          return { d, ds, tier, lines, h: 56 + lines.length * 13.5 };
+        });
+        const rowH = Math.max(...prepared.map(p => p.h), 132);
+        ensureSpace(rowH + 12);
+
+        prepared.forEach((p, colIdx) => {
+          const bx = margin + colIdx * (colW + colGap);
+          doc.setFillColor(255, 255, 255);
+          doc.setDrawColor(226, 232, 240);
+          doc.roundedRect(bx, y, colW, rowH, 8, 8, 'FD');
+
+          doc.setFillColor(...p.d.rgb);
+          doc.roundedRect(bx, y, colW, 5, 2, 2, 'F');
+
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(12);
+          doc.setTextColor(15, 23, 42);
+          doc.text(p.d.name, bx + 11, y + 26);
+
+          doc.setFontSize(12.5);
+          doc.setTextColor(...p.d.rgb);
+          doc.text(`${p.ds.score}/100`, bx + colW - 11, y + 26, { align: 'right' });
+
+          doc.setFontSize(9.2);
+          doc.setTextColor(100, 116, 139);
+          doc.text(`${p.tier.label}  •  Avg ${p.ds.avgSec}s`, bx + 11, y + 41);
+
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(10);
+          doc.setTextColor(51, 65, 85);
+          doc.text(p.lines, bx + 11, y + 58);
+        });
+        y += rowH + 12;
+      }
+
+      // ---- PAGE 3: RADAR + TIMING + PERSONALITY & WAYS TO IMPROVE ----
+      doc.addPage();
+      y = 44;
+
+      try {
+        const radarCanvas = document.getElementById('chart-radar');
+        const timingCanvas = document.getElementById('chart-timing');
+        if (radarCanvas && timingCanvas) {
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(14.5);
+          doc.setTextColor(15, 23, 42);
+          doc.text('Mind Radar & Silent Rhythm Map', margin, y);
+          y += 14;
+          doc.addImage(radarCanvas.toDataURL('image/png', 1.0), 'PNG', margin, y, colW, 185);
+          doc.addImage(timingCanvas.toDataURL('image/png', 1.0), 'PNG', margin + colW + colGap, y, colW, 185);
+          y += 205;
+        }
+      } catch (e) {}
+
+      const pLines = doc.splitTextToSize(a.personality.desc, colW - 22);
+      const aLines = doc.splitTextToSize(a.analysisMethod.desc, colW - 22);
+      const paH = Math.max(52 + pLines.length * 14, 52 + aLines.length * 14);
+      ensureSpace(paH + 18);
+
+      doc.setFillColor(238, 242, 255);
+      doc.setDrawColor(199, 210, 254);
+      doc.roundedRect(margin, y, colW, paH, 8, 8, 'FD');
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(12);
+      doc.setTextColor(55, 48, 163);
+      doc.text('Personality Type', margin + 11, y + 22);
+      doc.setFontSize(10.5);
+      doc.setTextColor(15, 23, 42);
+      doc.text(a.personality.tag, margin + 11, y + 38);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10);
+      doc.setTextColor(51, 65, 85);
+      doc.text(pLines, margin + 11, y + 54);
+
+      const rx = margin + colW + colGap;
+      doc.setFillColor(245, 243, 255);
+      doc.setDrawColor(221, 214, 254);
+      doc.roundedRect(rx, y, colW, paH, 8, 8, 'FD');
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(12);
+      doc.setTextColor(109, 40, 217);
+      doc.text('How You Analyze Problems', rx + 11, y + 22);
+      doc.setFontSize(10.5);
+      doc.setTextColor(15, 23, 42);
+      doc.text(a.analysisMethod.tag, rx + 11, y + 38);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10);
+      doc.setTextColor(51, 65, 85);
+      doc.text(aLines, rx + 11, y + 54);
+      y += paH + 18;
+
+      ensureSpace(140);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(14);
+      doc.setTextColor(15, 23, 42);
+      doc.text('Practical Ways to Keep Growing', margin, y);
+      y += 14;
+
+      const ranked = Object.entries(a.domainScores).sort((x, y2) => x[1].score - y2[1].score).slice(0, 3);
+      ranked.forEach(([k, val], idx) => {
+        const dLines = doc.splitTextToSize(DOMAINS[k].drill, contentW - 24);
+        const boxH = 38 + dLines.length * 14;
+        ensureSpace(boxH + 8);
+        doc.setFillColor(248, 250, 252);
+        doc.setDrawColor(203, 213, 225);
+        doc.roundedRect(margin, y, contentW, boxH, 7, 7, 'FD');
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(11.5);
+        doc.setTextColor(15, 23, 42);
+        doc.text(`${idx + 1}. ${DOMAINS[k].name}`, margin + 12, y + 22);
+        doc.setTextColor(5, 150, 105);
+        doc.text(`${val.score}/100`, pageW - margin - 12, y + 22, { align: 'right' });
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(10.2);
+        doc.setTextColor(51, 65, 85);
+        doc.text(dLines, margin + 12, y + 39);
+        y += boxH + 8;
+      });
+
+      doc.setFontSize(8.5);
+      doc.setTextColor(148, 163, 184);
+      doc.text('CognisLab is a personal cognitive & behavioral growth tool, not a clinical medical diagnosis.', margin, pageH - 22);
+
+      const safeName = (state.profile.name || 'Participant').replace(/[^a-zA-Z0-9_-]/g, '_');
+      const filename = `CognisLab_IQ_Report_${safeName}.pdf`;
+      const blob = doc.output('blob');
+      return { doc, blob, filename };
+    }
+
+    function revealPdfFallbackLink(blob, filename) {
+      if (state.lastPdfBlobUrl) {
+        try { URL.revokeObjectURL(state.lastPdfBlobUrl); } catch (e) {}
+      }
+      state.lastPdfBlobUrl = URL.createObjectURL(blob);
+      const link = document.getElementById('pdf-direct-link');
+      link.href = state.lastPdfBlobUrl;
+      link.setAttribute('download', filename);
+      document.getElementById('pdf-fallback-bar').classList.remove('hidden');
+    }
+
+    async function shareOrSavePDFMobile() {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        showToast('Opening Print View — choose "Save as PDF".');
+        window.print();
+        return;
+      }
+      const { blob, filename } = buildPDFDocument();
+      revealPdfFallbackLink(blob, filename);
+      try {
+        const pdfFile = new File([blob], filename, { type: 'application/pdf' });
+        if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+          await navigator.share({
+            title: 'CognisLab Personal Mind Report',
+            text: 'My CognisLab Personal IQ & Behavioral Blueprint (PDF)',
+            files: [pdfFile]
+          });
+          showToast('Opened phone Share / Save sheet!');
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+      downloadPDFReport();
+    }
+
+    function downloadPDFReport() {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        showToast('Opening Print View — choose "Save as PDF".');
+        window.print();
+        return;
+      }
+      const { blob, filename } = buildPDFDocument();
+      revealPdfFallbackLink(blob, filename);
+      try {
+        const a = document.createElement('a');
+        a.href = state.lastPdfBlobUrl;
+        a.download = filename;
+        a.rel = 'noopener';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        showToast('PDF ready — check Downloads, or tap Phone Share / Print View if blocked.');
+      } catch (e) {
+        showToast('Tap Phone Share / Save or Print View → Save as PDF.');
+      }
+    }
+
+    // ==================== RESEARCHER DASHBOARD LOGIC ====================
+    function renderResearchDashboard() {
+      const records = getResearchRecords();
+      document.getElementById('res-total-count').textContent = records.length;
+      const countries = new Set(records.map(r => r.country).filter(Boolean));
+      document.getElementById('res-country-count').textContent = countries.size;
+      if (records.length) {
+        const avgAge = records.reduce((s, r) => s + (Number(r.age) || 0), 0) / records.length;
+        const avgIq = records.reduce((s, r) => s + (Number(r.iq) || 0), 0) / records.length;
+        document.getElementById('res-avg-age').textContent = avgAge.toFixed(1);
+        document.getElementById('res-avg-iq').textContent = Math.round(avgIq);
+      } else {
+        document.getElementById('res-avg-age').textContent = '--';
+        document.getElementById('res-avg-iq').textContent = '--';
+      }
+
+      document.getElementById('input-webhook-url').value = safeStorageGet(STORAGE_KEY_WEBHOOK, '');
+
+      const tbody = document.getElementById('research-tbody');
+      if (!records.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400 text-xs">No completed assessments recorded yet on this browser. Complete a test to see participant data appear here.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = records.map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2.5 px-3 text-slate-500 whitespace-nowrap tabular-nums">${r.date}</td>
+          <td class="py-2.5 px-3 font-bold text-slate-900 whitespace-nowrap">${r.name}</td>
+          <td class="py-2.5 px-3 tabular-nums">${r.age}</td>
+          <td class="py-2.5 px-3 font-medium text-indigo-700 whitespace-nowrap">${r.country}</td>
+          <td class="py-2.5 px-3 text-slate-600">${r.gender}</td>
+          <td class="py-2.5 px-3 font-extrabold text-blue-700 tabular-nums">${r.iq}</td>
+          <td class="py-2.5 px-3 tabular-nums">${r.accuracy}%</td>
+          <td class="py-2.5 px-3 tabular-nums">${r.avgSpeed}s</td>
+        </tr>
+      `).join('');
+    }
+
+    function buildResearchCsv() {
+      const records = getResearchRecords();
+      const header = ['Date', 'Name', 'Age', 'Country', 'Gender', 'Education', 'IQ Score', 'IQ Level', 'Accuracy %', 'Avg Speed (s)', 'Strongest Skill', 'Growth Focus'];
+      const rows = records.map(r => [
+        r.date, r.name, r.age, r.country, r.gender, r.education, r.iq, r.level || '', r.accuracy, r.avgSpeed, r.strongest, r.weakest
+      ].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
+      return [header.join(','), ...rows].join('\n');
+    }
+
+    function exportResearchCsv() {
+      const records = getResearchRecords();
+      if (!records.length) { showToast('No participant records to export yet.'); return; }
+      const csv = buildResearchCsv();
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `CognisLab_Research_Data_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      showToast('Research CSV ready in Downloads!');
+    }
+
+    // ==================== SAMPLE REPORT & CLIPBOARD ====================
+    function loadSampleReport() {
+      clearTimers();
+      state.profile = {
+        name: 'Priya Sharma',
+        age: 28,
+        country: 'India',
+        gender: 'Female',
+        education: 'postgrad',
+        development: 'early_adult'
+      };
+      const sampleTimings = [
+        10.2, 9.5, 24.5,
+        9.4, 15.0, 22.2,
+        8.8, 9.2, 16.4,
+        11.5, 13.2, 19.8,
+        29.1, 13.6, 21.4,
+        12.8, 9.1, 19.0,
+        12.5, 13.9, 15.4,
+        11.2, 14.5, 13.1,
+        26.0, 24.5, 15.2, 23.8, 38.4, 21.6
+      ];
+      const sampleMisses = new Set(['M3', 'PS4', 'E3']);
+
+      state.responses = QUESTION_BANK.map((q, idx) => {
+        const expectedSec = getCalibratedExpected(q.expectedSec, state.profile);
+        const timeSec = sampleTimings[idx] || 15.0;
+        const isCorrect = !sampleMisses.has(q.id);
+        const selected = isCorrect ? q.correct : (q.correct + 1) % q.options.length;
+        const pace = classifyPace(timeSec, expectedSec);
+        return {
+          id: q.id,
+          domain: q.domain,
+          prompt: q.prompt,
+          selected,
+          correct: q.correct,
+          selectedText: getOptionText(q.options[selected]),
+          correctText: getOptionText(q.options[q.correct]),
+          isCorrect,
+          timeSec,
+          expectedSec,
+          pace: pace.key,
+          paceLabel: pace.label,
+          paceBadge: pace.badge,
+          paceColor: pace.color,
+          tier: q.tier || 'core',
+          diffWeight: q.diffWeight || 1.15,
+          changes: pace.key === 'stuck' ? 2 : 0,
+          explanation: q.explanation
+        };
+      });
+
+      state.isSampleReport = true;
+      state.auditFilter = 'all';
+      document.getElementById('pdf-fallback-bar').classList.add('hidden');
+      document.getElementById('nav-report').classList.remove('hidden');
+      renderReport();
+      switchView('report');
+    }
+
+    function copyReportSummary() {
+      const a = computeAnalytics();
+      const text = [
+        `CognisLab Personal IQ & Mind Report — ${state.profile.name} (Age ${state.profile.age}, ${state.profile.country})`,
+        `IQ Score: ${a.iq} — ${a.iqCat.label}`,
+        `Best Area to Grow: ${a.weakestDomain} | Peak Strength: ${a.strongestDomain}`,
+        `Accuracy: ${a.accuracyPct}% (${a.correctCount}/${a.total}) | Avg Pace: ${a.avgTime.toFixed(1)}s/q`,
+        `Personality: ${a.personality.tag} | Problem Style: ${a.analysisMethod.tag}`,
+        ``,
+        a.humanLetter
+      ].join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Personal report copied to clipboard!')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('Copied to clipboard!'); } catch (e) { showToast('Unable to copy automatically.'); }
+      document.body.removeChild(ta);
+    }
+
+    // ==================== SHARE / COPY APP HTML ====================
+    function getCleanAppHtml() {
+      const modal = document.getElementById('share-modal');
+      const wasHidden = modal.classList.contains('hidden');
+      modal.classList.add('hidden');
+      const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      if (!wasHidden) modal.classList.remove('hidden');
+      return html;
+    }
+
+    function copyAppHtml() {
+      const html = getCleanAppHtml();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(html)
+          .then(() => showToast('Full HTML code copied!'))
+          .catch(() => fallbackCopy(html));
+      } else {
+        fallbackCopy(html);
+      }
+    }
+
+    async function saveOrShareHtmlFile() {
+      const html = getCleanAppHtml();
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const filename = 'index.html';
+      try {
+        const file = new File([blob], filename, { type: 'text/html' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            title: 'CognisLab IQ & Mind Test',
+            text: 'Open index.html in any browser to take CognisLab!',
+            files: [file]
+          });
+          showToast('Opened phone Share / Save sheet for index.html!');
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+      try {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        showToast('Saved index.html! Drop it on app.netlify.com/drop for a shareable link.');
+      } catch (e) {
+        showToast('Use Copy Full HTML Code or download the ZIP file in chat.');
+      }
+    }
+
+    // ==================== EVENT WIRING ====================
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+
+      const countrySel = document.getElementById('input-country');
+      countrySel.innerHTML = COUNTRIES.map(c => `<option value="${c}">${c}</option>`).join('');
+
+      document.getElementById('input-age').addEventListener('input', (e) => {
+        const age = parseInt(e.target.value, 10);
+        if (isNaN(age)) return;
+        const dev = document.getElementById('input-development');
+        if (age <= 12) dev.value = 'concrete';
+        else if (age <= 17) dev.value = 'adolescent';
+        else if (age <= 29) dev.value = 'early_adult';
+        else if (age <= 54) dev.value = 'mid_adult';
+        else dev.value = 'mature';
+      });
+
+      document.getElementById('profile-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        startAssessment();
+      });
+
+      document.getElementById('btn-memory-ready').addEventListener('click', () => {
+        revealQuestionBody(state.questions[state.currentIndex]);
+      });
+
+      document.getElementById('btn-confirm-answer').addEventListener('click', confirmAnswer);
+      document.getElementById('btn-abort-quiz').addEventListener('click', () => { clearTimers(); switchView('setup'); });
+
+      document.getElementById('nav-setup').addEventListener('click', () => { clearTimers(); switchView('setup'); });
+      document.getElementById('nav-methodology').addEventListener('click', () => { clearTimers(); switchView('methodology'); });
+      document.getElementById('nav-report').addEventListener('click', () => { clearTimers(); switchView('report'); });
+      document.getElementById('btn-open-method').addEventListener('click', () => switchView('methodology'));
+      document.getElementById('btn-back-to-test').addEventListener('click', () => switchView('setup'));
+      document.getElementById('btn-sample-report').addEventListener('click', loadSampleReport);
+      document.getElementById('btn-retake').addEventListener('click', () => switchView('setup'));
+      document.getElementById('btn-copy-report').addEventListener('click', copyReportSummary);
+      document.getElementById('btn-print-report').addEventListener('click', () => window.print());
+      document.getElementById('btn-download-pdf').addEventListener('click', downloadPDFReport);
+      document.getElementById('btn-share-pdf').addEventListener('click', shareOrSavePDFMobile);
+
+      document.getElementById('btn-open-research').addEventListener('click', () => {
+        clearTimers();
+        document.getElementById('pin-error').classList.add('hidden');
+        document.getElementById('input-research-pin').value = '';
+        if (state.researchUnlocked) {
+          document.getElementById('research-lock-card').classList.add('hidden');
+          document.getElementById('research-dashboard').classList.remove('hidden');
+          renderResearchDashboard();
+        } else {
+          document.getElementById('research-lock-card').classList.remove('hidden');
+          document.getElementById('research-dashboard').classList.add('hidden');
+        }
+        switchView('research');
+      });
+
+      document.getElementById('research-pin-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const entered = document.getElementById('input-research-pin').value.trim();
+        const savedPin = safeStorageGet(STORAGE_KEY_PIN, '2026');
+        if (entered === savedPin) {
+          state.researchUnlocked = true;
+          document.getElementById('pin-error').classList.add('hidden');
+          document.getElementById('research-lock-card').classList.add('hidden');
+          document.getElementById('research-dashboard').classList.remove('hidden');
+          renderResearchDashboard();
+        } else {
+          document.getElementById('pin-error').classList.remove('hidden');
+        }
+      });
+
+      document.getElementById('btn-lock-research').addEventListener('click', () => {
+        state.researchUnlocked = false;
+        switchView('setup');
+        showToast('Research dashboard locked.');
+      });
+
+      document.getElementById('btn-export-csv').addEventListener('click', exportResearchCsv);
+      document.getElementById('btn-copy-csv').addEventListener('click', () => {
+        const records = getResearchRecords();
+        if (!records.length) { showToast('No participant records to copy yet.'); return; }
+        const csv = buildResearchCsv();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(csv).then(() => showToast('Research table copied (CSV)!')).catch(() => fallbackCopy(csv));
+        } else {
+          fallbackCopy(csv);
+        }
+      });
+
+      document.getElementById('btn-save-webhook').addEventListener('click', () => {
+        const url = document.getElementById('input-webhook-url').value.trim();
+        if (url && !url.startsWith('https://')) { showToast('Please enter a valid https:// URL.'); return; }
+        safeStorageSet(STORAGE_KEY_WEBHOOK, url);
+        showToast(url ? 'Remote sync webhook saved!' : 'Remote sync cleared.');
+      });
+
+      document.getElementById('btn-update-pin').addEventListener('click', () => {
+        const np = document.getElementById('input-new-pin').value.trim();
+        if (np.length < 4) { showToast('PIN must be at least 4 characters.'); return; }
+        safeStorageSet(STORAGE_KEY_PIN, np);
+        document.getElementById('input-new-pin').value = '';
+        showToast('Researcher PIN updated!');
+      });
+
+      document.getElementById('btn-clear-records').addEventListener('click', () => {
+        safeStorageSet(STORAGE_KEY_RECORDS, '[]');
+        renderResearchDashboard();
+        showToast('Local research log cleared.');
+      });
+
+      document.getElementById('btn-open-share').addEventListener('click', () => {
+        document.getElementById('share-modal').classList.remove('hidden');
+      });
+      document.getElementById('btn-close-share').addEventListener('click', () => {
+        document.getElementById('share-modal').classList.add('hidden');
+      });
+      document.getElementById('share-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'share-modal') document.getElementById('share-modal').classList.add('hidden');
+      });
+      document.getElementById('btn-copy-html').addEventListener('click', copyAppHtml);
+      document.getElementById('btn-save-html').addEventListener('click', saveOrShareHtmlFile);
+
+      document.querySelectorAll('.audit-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.auditFilter = btn.dataset.filter;
+          document.querySelectorAll('.audit-filter-btn').forEach(b => {
+            b.className = 'audit-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200';
+          });
+          btn.className = 'audit-filter-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-900 text-white';
+          renderAuditTable();
+        });
+      });
+    });
+  </script>
+</body>
+</html>
